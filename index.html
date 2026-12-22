@@ -1,0 +1,109 @@
+<!-- ... existing code ... -->
+      document.getElementById('identifyModal').classList.add('hidden');
+      showToast(`Bienvenue ${picked.name} !`, '👋');
+      render();
+    });
+    document.getElementById('identifyPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('confirmIdentifyPinBtn').click();
+    });
+
+    // Tableau des codes PIN joueurs (Admin)
+    document.getElementById('openPlayerPinsBtn').addEventListener('click', openPlayerPinsModal);
+    document.getElementById('closePlayerPinsModal').addEventListener('click', () => document.getElementById('playerPinsModal').classList.add('hidden'));
+    document.getElementById('closePlayerPinsModal2').addEventListener('click', () => document.getElementById('playerPinsModal').classList.add('hidden'));
+
+    // Admin PIN
+    document.getElementById('adminBtn').addEventListener('click', () => {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelAdminModal').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+    document.getElementById('confirmAdminModal').addEventListener('click', () => {
+      if (document.getElementById('adminPinInput').value.trim() === state.adminPin) {
+        isAdmin = true;
+        document.getElementById('adminModal').classList.add('hidden');
+        showToast('Mode Admin activé');
+        render();
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('refreshSyncBtn').addEventListener('click', async () => {
+      if (db && stateDocRef) {
+        try {
+          const snap = await getDoc(stateDocRef);
+          if (snap.exists()) {
+            snapshotCount += 1;
+            state = normalizeState(snap.data());
+            saveLocalState();
+            render();
+            const sumAll = state.players.reduce((acc, p) => acc + totalScore(p), 0);
+            showToast(`Synchro OK (#${snapshotCount}, total ${sumAll} pts)`, '🔄');
+          } else {
+            showToast('Document Firestore vide', '⚠️');
+          }
+        } catch (e) {
+          console.error(e);
+          showToast(`Erreur lecture Firestore (${e?.code || 'réseau'})`, '⚠️');
+        }
+      } else {
+        loadLocalState();
+        render();
+        showToast('Mode local : configurez Firebase dans Admin', '⚠️');
+      }
+    });
+
+    document.getElementById('changePinBtn').addEventListener('click', () => {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('newPinError').classList.add('hidden');
+      document.getElementById('changePinModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelChangePinModal').addEventListener('click', () => document.getElementById('changePinModal').classList.add('hidden'));
+    document.getElementById('confirmChangePinModal').addEventListener('click', async () => {
+      const p = document.getElementById('newPinInput').value.trim();
+      if (p.length < 3) { document.getElementById('newPinError').classList.remove('hidden'); return; }
+      document.getElementById('changePinModal').classList.add('hidden');
+      await saveState({ ...state, adminPin: p }, true, 'PIN mis à jour');
+    });
+
+    document.getElementById('openFirebaseConfigBtn').addEventListener('click', () => {
+      const cur = resolveFirebaseConfig();
+      document.getElementById('firebaseConfigInput').value = cur ? JSON.stringify(cur, null, 2) : '';
+      document.getElementById('firebaseConfigModal').classList.remove('hidden');
+    });
+    document.getElementById('closeFirebaseConfigModal').addEventListener('click', () => document.getElementById('firebaseConfigModal').classList.add('hidden'));
+    document.getElementById('clearFirebaseConfigBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_FIREBASE_KEY);
+      document.getElementById('firebaseConfigInput').value = '';
+      showToast('Config effacée', '🗑️');
+    });
+    document.getElementById('saveFirebaseConfigBtn').addEventListener('click', async () => {
+      try {
+        const cfg = parseFirebaseConfigText(document.getElementById('firebaseConfigInput').value);
+        localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(cfg));
+        document.getElementById('firebaseConfigModal').classList.add('hidden');
+        showToast('Connexion Firebase...', '🔥');
+        await initFirebase();
+      } catch (e) { showToast('Format Firebase invalide', '⚠️'); }
+    });
+    document.getElementById('logoutAdminBtn').addEventListener('click', () => { isAdmin = false; render(); });
+
+    document.getElementById('qrBtn').addEventListener('click', () => {
+      const url = window.location.href;
+      const isLocalUrl = /^(file:|https?:\/\/(localhost|127\.0\.0\.1))/i.test(url);
+      document.getElementById('qrUrlText').textContent = isLocalUrl
+        ? `⚠️ Lien local (non accessible sur téléphone) : ${url}`
+        : url;
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrModal').classList.remove('hidden');
+    });
+    document.getElementById('closeQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(window.location.href).catch(() => {});
+      showToast('Lien copié !', '📋');
+    });
+
+    let snowEnabled = true;
+<!-- ... existing code ... -->
