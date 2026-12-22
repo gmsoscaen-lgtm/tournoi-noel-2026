@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournoi de Noël 2026 — Réveillon Familial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: { 950: '#071a14', 900: '#0d2b22', 800: '#154234', 700: '#1f5b48' },
+            burgundy: { 900: '#3b0d16', 800: '#5c1422', 700: '#7f1d1d' },
+            gold: { 300: '#f3dfab', 400: '#e2c074', 500: '#c79e49', 600: '#9a7b4f' },
+            cream: { 50: '#fffdf9', 100: '#faf5ee', 200: '#efe6d8' }
+          },
+          fontFamily: {
+            display: ['Georgia', 'Times New Roman', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #154234 0%, #0d2b22 45%, #071a14 100%);
+      min-height: 100vh;
+      color: #fffdf9;
+      overflow-x: hidden;
+    }
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px 2px;
+      pointer-events: none;
+    }
+    .bulb {
+      width: 9px;
+      height: 13px;
+      border-radius: 50% 50% 45% 45%;
+      animation: twinkle 2.2s infinite ease-in-out;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .bulb:nth-child(4n+1) { color: #f3dfab; background: #f3dfab; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { color: #ef4444; background: #ef4444; animation-delay: 0.55s; }
+    .bulb:nth-child(4n+3) { color: #34d399; background: #34d399; animation-delay: 1.1s; }
+    .bulb:nth-child(4n+4) { color: #fbbf24; background: #fbbf24; animation-delay: 1.65s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 253, 249, 0.55);
+      animation: fall linear infinite;
+      user-select: none;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -14px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall 3.2s linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .glass-card {
+      background: rgba(13, 43, 34, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 192, 116, 0.24);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #c79e49 0%, #9a7b4f 100%);
+      color: #071a14;
+      font-weight: 700;
+      border-color: transparent;
+      box-shadow: 0 8px 24px -6px rgba(226, 192, 116, 0.55);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-3 sm:px-6 pb-16">
+    <!-- En-tête festif -->
+    <header class="mt-3 sm:mt-5 rounded-3xl glass-card shadow-2xl overflow-hidden">
+      <div class="garland" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+
+      <div class="px-4 sm:px-7 py-4 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-burgundy-800/90 text-gold-300 border border-gold-400/30">
+              🎄 Réveillon 2026
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-pine-950/80 text-cream-200 border border-gold-400/20">
+              <span id="liveDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="liveStatus">Connexion...</span>
+            </span>
+            <span id="playerBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold-500/20 text-gold-300 border border-gold-400/35">
+              👤 Invité non identifié
+            </span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-cream-50">
+            Tournoi de Noël 2026
+          </h1>
+          <p class="text-xs sm:text-sm text-cream-200/85 mt-0.5">
+            13 joueurs • Jeux de 1 à 4 • Blind Chips • Équilibre impossible • Missions secrètes
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="identifyBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gold-400/40 bg-pine-950/80 text-gold-300 hover:bg-pine-800 transition">
+            🪪 Qui suis-je ?
+          </button>
+          <button id="qrBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gold-400/35 bg-pine-950/80 text-cream-100 hover:bg-pine-800 transition">
+            📱 QR Code
+          </button>
+          <button id="refreshSyncBtn" title="Vérifier / recharger la synchro" class="px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gold-400/25 bg-pine-950/80 text-cream-100 hover:bg-pine-800 transition">
+            🔄
+          </button>
+          <button id="snowToggleBtn" title="Neige on/off" class="px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-gold-400/25 bg-pine-950/80 text-cream-100 hover:bg-pine-800 transition">
+            ❄️
+          </button>
+          <button id="adminBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 hover:brightness-110 transition shadow">
+            🔐 Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Bandeau Admin -->
+      <div id="adminBanner" class="hidden px-4 sm:px-7 py-2.5 bg-burgundy-900/90 border-t border-gold-400/30 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 text-gold-300 font-semibold">
+          <span>⚡ Mode Administrateur actif</span>
+          <span class="text-cream-200/80 font-normal">— gestion des points, repêchages et révélation</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openPlayerPinsBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30">
+            🔑 Codes joueurs
+          </button>
+          <button id="openFirebaseConfigBtn" class="px-2.5 py-1 rounded-lg bg-gold-500/20 text-gold-300 border border-gold-400/40 hover:bg-gold-500/30">
+            ⚙️ Config Firebase
+          </button>
+          <button id="changePinBtn" class="px-2.5 py-1 rounded-lg bg-pine-950/70 text-cream-100 border border-gold-400/30 hover:bg-pine-800">
+            Changer PIN
+          </button>
+          <button id="logoutAdminBtn" class="px-2.5 py-1 rounded-lg bg-burgundy-700 text-cream-50 hover:bg-burgundy-800">
+            Quitter Admin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="mt-4 flex gap-1.5 overflow-x-auto pb-1" aria-label="Onglets du tournoi">
+      <button class="tab-btn active shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="scoreboard">🏆 Mon score & Tableau</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="duels">⚔️ Jeux 1 à 4</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="chips">🥔 Blind Chips (Jeu 5)</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="bonus">⚖️ Équilibre Bonus</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="missions">✉️ Missions Secrètes</button>
+      <button class="tab-btn shrink-0 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm border border-gold-400/25 bg-pine-900/70 text-cream-100 transition" data-tab="reveal">🎭 Révélation Finale</button>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main id="appContent" class="mt-4 space-y-4"></main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 flex items-center gap-2 px-4 py-3 rounded-2xl glass-card border border-gold-400/40 shadow-2xl text-sm">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Sauvegardé</span>
+  </div>
+
+  <!-- Modal Qui suis-je ? -->
+  <div id="identifyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl font-bold text-gold-300">Qui suis-je ?</h2>
+        <button id="closeIdentifyModal" class="text-cream-200 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="identifyStepPick" class="space-y-3">
+        <p class="text-xs text-cream-200/80">
+          Choisis ton prénom puis entre ton code personnel à 4 chiffres pour voir uniquement ton score.
+        </p>
+        <div id="identifyPlayerGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <button id="closeIdentifyModal2" class="w-full py-2.5 rounded-xl bg-pine-900 text-cream-200 font-semibold text-sm">Fermer</button>
+      </div>
+      <div id="identifyStepPin" class="hidden space-y-3">
+        <p class="text-xs text-cream-200/85">
+          Code secret pour <strong id="identifyPendingName" class="text-gold-300"></strong> :
+        </p>
+        <input id="identifyPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Code à 4 chiffres" class="w-full px-4 py-3 rounded-xl bg-pine-950 border border-gold-400/30 text-cream-50 text-center text-lg tracking-widest focus:outline-none focus:border-gold-400" />
+        <p id="identifyPinError" class="hidden text-xs text-red-300">Code incorrect. Demande ton code à l'administrateur.</p>
+        <div class="flex gap-2">
+          <button id="backIdentifyPickBtn" class="flex-1 py-2.5 rounded-xl bg-pine-900 text-cream-200 font-semibold text-sm">← Retour</button>
+          <button id="confirmIdentifyPinBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm">Valider</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Codes PIN Joueurs (Admin) -->
+  <div id="playerPinsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl font-bold text-gold-300">🔑 Codes PIN des 13 joueurs</h2>
+        <button id="closePlayerPinsModal" class="text-cream-200 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-cream-200/80">
+        Communiquez son code personnel à 4 chiffres à chaque joueur lors de sa connexion.
+      </p>
+      <div id="playerPinsTable" class="max-h-80 overflow-y-auto rounded-2xl border border-gold-400/20 bg-pine-950/70 divide-y divide-gold-400/15"></div>
+      <button id="closePlayerPinsModal2" class="w-full py-2.5 rounded-xl bg-pine-900 text-cream-200 font-semibold text-sm">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Modal Admin PIN -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl">
+      <h2 class="font-display text-xl font-bold text-gold-300 mb-2">Accès Administrateur</h2>
+      <p class="text-xs text-cream-200/80 mb-4">Entrez le code PIN (par défaut : <code class="text-gold-300">2026</code>).</p>
+      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Code PIN" class="w-full px-4 py-3 rounded-xl bg-pine-950 border border-gold-400/30 text-cream-50 mb-3 focus:outline-none focus:border-gold-400" />
+      <p id="adminPinError" class="hidden text-xs text-red-300 mb-3">Code PIN incorrect.</p>
+      <div class="flex gap-2">
+        <button id="cancelAdminModal" class="flex-1 py-2.5 rounded-xl bg-pine-900 text-cream-200 font-semibold">Annuler</button>
+        <button id="confirmAdminModal" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Changer PIN Admin -->
+  <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl space-y-3">
+      <h2 class="font-display text-xl font-bold text-gold-300">Nouveau PIN Admin</h2>
+      <input id="newPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="3 à 10 chiffres" class="w-full px-4 py-3 rounded-xl bg-pine-950 border border-gold-400/30 text-cream-50 focus:outline-none focus:border-gold-400" />
+      <p id="newPinError" class="hidden text-xs text-red-300">Entrez au moins 3 caractères.</p>
+      <div class="flex gap-2">
+        <button id="cancelChangePinModal" class="flex-1 py-2.5 rounded-xl bg-pine-900 text-cream-200 font-semibold">Annuler</button>
+        <button id="confirmChangePinModal" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Config Firebase -->
+  <div id="firebaseConfigModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-xl font-bold text-gold-300">Configuration Firebase</h2>
+        <button id="closeFirebaseConfigModal" class="text-cream-200 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-cream-200/80">
+        Pour que les 13 téléphones reçoivent vos points en direct sur GitHub Pages, collez votre objet <code class="text-gold-300">firebaseConfig</code> :
+      </p>
+      <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full px-3 py-2.5 rounded-xl bg-pine-950 border border-gold-400/30 text-xs text-cream-50 focus:outline-none focus:border-gold-400"></textarea>
+      <div class="flex gap-2">
+        <button id="clearFirebaseConfigBtn" class="px-3 py-2 rounded-xl bg-burgundy-800 text-cream-100 text-xs font-semibold">Effacer</button>
+        <button id="saveFirebaseConfigBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-xs sm:text-sm">Enregistrer & reconnecter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal QR Code -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl glass-card border border-gold-400/40 p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display text-xl font-bold text-gold-300">QR Code de la soirée</h2>
+        <button id="closeQrModal" class="text-cream-200 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-cream-200/80 mb-4">À scanner sur les téléphones des 13 invités.</p>
+      <div class="bg-white p-3 rounded-2xl inline-block mb-3">
+        <img id="qrImage" src="" alt="QR Code du tournoi" class="w-52 h-52 object-contain" />
+      </div>
+      <div id="qrUrlText" class="text-[11px] text-cream-200/75 break-all bg-pine-950/80 px-3 py-2 rounded-xl mb-3"></div>
+      <button id="copyLinkBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm">📋 Copier le lien</button>
+    </div>
+  </div>
+
+  <!-- Overlay Cinématique Révélation Finale -->
+  <div id="revealOverlay" class="hidden fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-pine-950/95 backdrop-blur-md">
+    <canvas id="revealFireworksCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div id="revealOverlayCard" class="relative z-10 w-full max-w-lg mx-4 rounded-3xl p-7 sm:p-9 text-center border-2 shadow-2xl space-y-4">
+      <div id="revealRankBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-widest"></div>
+      <div id="revealEmoji" class="text-6xl sm:text-7xl drop-shadow-lg"></div>
+      <div id="revealPlayerName" class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-cream-50"></div>
+      <div id="revealThemeLabel" class="inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold border"></div>
+      <p id="revealPunchline" class="text-sm sm:text-base text-cream-100/90 italic"></p>
+      <div id="revealScore" class="text-3xl sm:text-4xl font-black text-gold-300 pt-1"></div>
+      <div class="pt-3 flex items-center justify-center gap-3">
+        <button id="closeRevealOverlayBtn" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 hover:brightness-110 text-pine-950 text-xs sm:text-sm font-extrabold shadow-lg">
+          Continuer (fermer sur tous les téléphones)
+        </button>
+        <p id="revealWaitingAdminText" class="text-xs text-cream-200/75 italic">En attente de l'administrateur pour passer à la place suivante...</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAvYe0I2xonk3uT12972LEM_OfVGaWO4r4",
+      authDomain: "tournoi-noel-2026.firebaseapp.com",
+      projectId: "tournoi-noel-2026",
+      storageBucket: "tournoi-noel-2026.firebasestorage.app",
+      messagingSenderId: "585283893353",
+      appId: "1:585283893353:web:9e67421a7d63f1daa98af8"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'noel-2026-tournoi';
+    const STORAGE_STATE_KEY = `tournoi_noel_2026_state_${appId}`;
+    const STORAGE_PLAYER_KEY = `tournoi_noel_2026_player_${appId}`;
+    const STORAGE_FIREBASE_KEY = `tournoi_noel_2026_firebase_${appId}`;
+
+    const DEFAULT_PLAYERS = [
+      'Gaël', 'My', 'Matthis', 'Sacha', 'Antoine', 'Norah', 'Patrick',
+      'Maryvonne', 'Patrice', 'Johann', 'Pascaline', 'Célie', 'Romane'
+    ];
+
+    const DEFAULT_PLAYER_PINS = [
+      '1428', '2739', '3814', '4926', '5173', '6284', '7395',
+      '8412', '9537', '1649', '2853', '3961', '4718'
+    ];
+
+    const DUEL_GAMES = [
+      { id: 'g1', type: 'duel', name: 'Jeu 1 : Sprint Beer pong', desc: 'Duel 1vs1 : +1 pt au vainqueur, le perdant est éliminé du tournoi.' },
+      { id: 'g2', type: 'duel', name: "Jeu 2 : L'assiette souffleuse", desc: 'Duel 1vs1 : +1 pt au vainqueur, le perdant est éliminé du tournoi.' },
+      { id: 'g3', type: 'chrono', name: 'Jeu 3 : Le souffle continu', desc: 'Classement en direct par temps (en secondes, plus long = meilleur).' },
+      { id: 'g4', type: 'score', name: 'Jeu 4 : Synchronise ton cerveau', desc: 'Classement en direct par nombre de réussites.' }
+    ];
+
+    // Barème pour 13 joueurs : 1er=6, 2-3=5, 4-5=4, 6-7=3, 8-9=2, 10-11=1, 12-13=0
+    const RANK_POINTS_SCALE = [6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0];
+
+    const CHIP_LABELS = ['Bol A', 'Bol B', 'Bol C', 'Bol D', 'Bol E'];
+
+    const PLAYER_THEMES = {
+      'Antoine': {
+        emoji: '⚡📖',
+        badge: 'Héros Manga',
+        line: 'Énergie shōnen, power-up de Noël activé !',
+        gradient: 'from-indigo-950 via-purple-900 to-pine-950',
+        border: 'border-fuchsia-400',
+        accent: 'bg-fuchsia-500/25 text-fuchsia-200 border-fuchsia-400/50'
+      },
+      'Célie': {
+        emoji: '🏐🔥',
+        badge: 'Joueuse de Volley-Ball',
+        line: 'Service smashé imparable jusque sous le sapin !',
+        gradient: 'from-sky-950 via-blue-900 to-pine-950',
+        border: 'border-sky-400',
+        accent: 'bg-sky-500/25 text-sky-200 border-sky-400/50'
+      },
+      'Gaël': {
+        emoji: '🏃💨',
+        badge: 'Eliud Kipchoge du Réveillon',
+        line: 'Allure marathon olympique, personne ne suit le rythme !',
+        gradient: 'from-emerald-950 via-teal-900 to-pine-950',
+        border: 'border-emerald-400',
+        accent: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50'
+      },
+      'Johann': {
+        emoji: '🛡️✨',
+        badge: 'Chevalier du Zodiaque',
+        line: 'Brûle ton cosmos de Noël jusqu’au bout !',
+        gradient: 'from-amber-950 via-yellow-900 to-pine-950',
+        border: 'border-amber-300',
+        accent: 'bg-amber-500/25 text-amber-200 border-amber-300/60'
+      },
+      'Maryvonne': {
+        emoji: '👵👑',
+        badge: 'Grand-Mère en Or',
+        line: 'La sagesse, le charme et la tendresse du réveillon !',
+        gradient: 'from-rose-950 via-pink-900 to-burgundy-900',
+        border: 'border-rose-300',
+        accent: 'bg-rose-500/25 text-rose-100 border-rose-300/50'
+      },
+      'Matthis': {
+        emoji: '🧪🤖',
+        badge: 'Ingénieur Fou',
+        line: 'Calculs impossibles, prototypes géniaux et chaos maîtrisé !',
+        gradient: 'from-cyan-950 via-slate-900 to-pine-950',
+        border: 'border-cyan-400',
+        accent: 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50'
+      },
+      'My': {
+        emoji: '✨🏛️',
+        badge: 'Déesse',
+        line: 'Aura divine absolue au-dessus de la table de fête !',
+        gradient: 'from-purple-950 via-amber-900 to-pine-950',
+        border: 'border-gold-300',
+        accent: 'bg-gold-500/25 text-gold-200 border-gold-300/60'
+      },
+      'Norah': {
+        emoji: '🐎🌟',
+        badge: 'Équitation',
+        line: 'Passage d’obstacles avec classe et galop de championne !',
+        gradient: 'from-emerald-950 via-amber-950 to-pine-950',
+        border: 'border-amber-400',
+        accent: 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+      },
+      'Pascaline': {
+        emoji: '🩺💖',
+        badge: 'Meilleure Infirmière',
+        line: 'Soins, bonne humeur et diagnostic parfait toute la soirée !',
+        gradient: 'from-teal-950 via-emerald-900 to-pine-950',
+        border: 'border-teal-300',
+        accent: 'bg-teal-500/25 text-teal-100 border-teal-300/50'
+      },
+      'Patrice': {
+        emoji: '👴🦾',
+        badge: 'Grand-Père Hanche en Titane',
+        line: 'Indestructible, inoxydable et prêt pour tous les duels !',
+        gradient: 'from-slate-900 via-zinc-800 to-pine-950',
+        border: 'border-slate-300',
+        accent: 'bg-slate-400/25 text-slate-100 border-slate-300/50'
+      },
+      'Patrick': {
+        emoji: '🎒📸',
+        badge: 'Voyageur & Photographe',
+        line: 'Sac à dos prêt et objectif braqué sur le podium !',
+        gradient: 'from-orange-950 via-amber-900 to-pine-950',
+        border: 'border-orange-400',
+        accent: 'bg-orange-500/25 text-orange-200 border-orange-400/50'
+      },
+      'Romane': {
+        emoji: '🏐🧡',
+        badge: 'Joueuse Rousse de Volley-Ball',
+        line: 'Cheveux de feu et smashes flamboyants sur le terrain !',
+        gradient: 'from-orange-950 via-red-900 to-pine-950',
+        border: 'border-orange-300',
+        accent: 'bg-orange-500/25 text-orange-100 border-orange-300/60'
+      },
+      'Sacha': {
+        emoji: '✈️😎',
+        badge: 'Pilote de Ligne Classe',
+        line: 'Décollage impeccable et atterrissage en première classe !',
+        gradient: 'from-slate-950 via-sky-950 to-pine-950',
+        border: 'border-sky-300',
+        accent: 'bg-sky-500/25 text-sky-100 border-sky-300/50'
+      }
+    };
+
+    const DEFAULT_THEME = {
+      emoji: '🎄✨',
+      badge: 'Star du Réveillon',
+      line: 'Une performance mémorable ce soir !',
+      gradient: 'from-pine-900 via-burgundy-900 to-pine-950',
+      border: 'border-gold-400',
+      accent: 'bg-gold-500/25 text-gold-200 border-gold-400/50'
+    };
+
+    let auth = null;
+    let db = null;
+    let stateDocRef = null;
+    let user = null;
+    let isAdmin = false;
+    let currentTab = 'scoreboard';
+    let selectedPlayerId = localStorage.getItem(STORAGE_PLAYER_KEY) || '';
+    let lastConfettiTrigger = 0;
+    let lastRevealAnimTrigger = 0;
+    let revealAnimRaf = null;
+    let revealAutoCloseTimer = null;
+    let toastTimer = null;
+    let state = createDefaultState();
+    let gameEntryDebounceTimer = null;
+    let pendingIdentifyPlayerId = '';
+    let revealBurstInterval = null;
+    let revealMusicInterval = null;
+    let lastRevealCloseTrigger = 0;
+    let sharedAudioCtx = null;
+    const chipsDrafts = {};
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function createDefaultState() {
+      return {
+        adminPin: '2026',
+        players: DEFAULT_PLAYERS.map((name, idx) => ({
+          id: `p_${idx + 1}`,
+          name,
+          pin: DEFAULT_PLAYER_PINS[idx] || String(1000 + idx),
+          eliminated: false,
+          duelPoints: 0,
+          gamePoints: { g1: 0, g2: 0, g3: 0, g4: 0 },
+          chipsPoints: 0,
+          bonusPoints: 0,
+          missionPoints: 0
+        })),
+        duels: DUEL_GAMES.map((g) => ({ gameId: g.id, playerA: '', playerB: '', winnerId: '', validated: false })),
+        duelMatches: { g1: [], g2: [] },
+        gameEliminated: { g1: [], g2: [] },
+        gameEntries: { g3: {}, g4: {} },
+        gameValidated: { g1: false, g2: false, g3: false, g4: false },
+        chipsAnswers: {},
+        missionsValidated: false,
+        revealUnlocked: false,
+        revealedCount: 0,
+        confettiTrigger: 0,
+        updatedAt: Date.now()
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+      const players = Array.isArray(raw.players) && raw.players.length === 13
+        ? raw.players.map((p, i) => {
+            const legacyDuel = Number(p.duelPoints) || 0;
+            const gp = p.gamePoints && typeof p.gamePoints === 'object'
+              ? {
+                  g1: Number(p.gamePoints.g1) || 0,
+                  g2: Number(p.gamePoints.g2) || 0,
+                  g3: Number(p.gamePoints.g3) || 0,
+                  g4: Number(p.gamePoints.g4) || 0
+                }
+              : { g1: legacyDuel, g2: 0, g3: 0, g4: 0 };
+            const sumGames = gp.g1 + gp.g2 + gp.g3 + gp.g4;
+            return {
+              id: p.id || `p_${i + 1}`,
+              name: p.name || DEFAULT_PLAYERS[i],
+              pin: /^\d{4}$/.test(String(p.pin || '')) ? String(p.pin) : (DEFAULT_PLAYER_PINS[i] || String(1000 + i)),
+              eliminated: Boolean(p.eliminated),
+              duelPoints: sumGames !== 0 ? sumGames : legacyDuel,
+              gamePoints: gp,
+              chipsPoints: Number(p.chipsPoints) || 0,
+              bonusPoints: Number(p.bonusPoints) || 0,
+              missionPoints: Number(p.missionPoints) || 0,
+              adminAdjustPoints: Number(p.adminAdjustPoints) || 0
+            };
+          })
+        : base.players;
+      const duels = DUEL_GAMES.map((g, i) => {
+        const found = Array.isArray(raw.duels) ? raw.duels.find(d => d.gameId === g.id) || raw.duels[i] : null;
+        return {
+          gameId: g.id,
+          playerA: found?.playerA || '',
+          playerB: found?.playerB || '',
+          winnerId: found?.winnerId || '',
+          validated: Boolean(found?.validated)
+        };
+      });
+      const duelMatches = {
+        g1: Array.isArray(raw.duelMatches?.g1) ? raw.duelMatches.g1 : [],
+        g2: Array.isArray(raw.duelMatches?.g2) ? raw.duelMatches.g2 : []
+      };
+      const gameEliminated = {
+        g1: Array.isArray(raw.gameEliminated?.g1) ? raw.gameEliminated.g1 : [],
+        g2: Array.isArray(raw.gameEliminated?.g2) ? raw.gameEliminated.g2 : []
+      };
+      const gameEntries = {
+        g3: raw.gameEntries?.g3 && typeof raw.gameEntries.g3 === 'object' ? raw.gameEntries.g3 : {},
+        g4: raw.gameEntries?.g4 && typeof raw.gameEntries.g4 === 'object' ? raw.gameEntries.g4 : {}
+      };
+      const gameValidated = {
+        g1: Boolean(raw.gameValidated?.g1 || duels.find(d => d.gameId === 'g1')?.validated),
+        g2: Boolean(raw.gameValidated?.g2 || duels.find(d => d.gameId === 'g2')?.validated),
+        g3: Boolean(raw.gameValidated?.g3),
+        g4: Boolean(raw.gameValidated?.g4)
+      };
+      return {
+        ...base,
+        ...raw,
+        adminPin: String(raw.adminPin || '2026'),
+        players,
+        duels,
+        duelMatches,
+        gameEliminated,
+        gameEntries,
+        gameValidated,
+        chipsAnswers: raw.chipsAnswers && typeof raw.chipsAnswers === 'object' ? raw.chipsAnswers : {},
+        missionsValidated: Boolean(raw.missionsValidated),
+        revealUnlocked: Boolean(raw.revealUnlocked),
+        revealedCount: Math.max(0, Math.min(13, Number(raw.revealedCount) || 0)),
+        confettiTrigger: Number(raw.confettiTrigger) || 0,
+        revealAnimTrigger: Number(raw.revealAnimTrigger) || 0,
+        revealCloseTrigger: Number(raw.revealCloseTrigger) || 0,
+        revealOverlayOpen: Boolean(raw.revealOverlayOpen)
+      };
+    }
+    const sumGamePoints = (p) => {
+      const gp = p.gamePoints || {};
+      return (Number(gp.g1) || 0) + (Number(gp.g2) || 0) + (Number(gp.g3) || 0) + (Number(gp.g4) || 0);
+    };
+    const totalScore = (p) => sumGamePoints(p) + (Number(p.chipsPoints) || 0) + (Number(p.bonusPoints) || 0) + (Number(p.missionPoints) || 0) + (Number(p.adminAdjustPoints) || 0);
+    const getRanking = () => [...state.players].sort((a, b) => (totalScore(b) - totalScore(a)) || a.name.localeCompare(b.name, 'fr'));
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function computeDuelLeaderboard(gameId) {
+      const matches = Array.isArray(state.duelMatches?.[gameId]) ? state.duelMatches[gameId] : [];
+      const elimSet = new Set(state.gameEliminated?.[gameId] || []);
+      const winsMap = new Map();
+      const lossesMap = new Map();
+      const lastElimOrder = new Map();
+
+      matches.forEach((m, idx) => {
+        if (m.winnerId) winsMap.set(m.winnerId, (winsMap.get(m.winnerId) || 0) + 1);
+        if (m.loserId) {
+          lossesMap.set(m.loserId, (lossesMap.get(m.loserId) || 0) + 1);
+          lastElimOrder.set(m.loserId, idx + 1);
+        }
+      });
+
+      const rows = state.players.map(p => {
+        const isElim = elimSet.has(p.id);
+        const pts = winsMap.get(p.id) || 0;
+        const losses = lossesMap.get(p.id) || 0;
+        const elimOrder = lastElimOrder.get(p.id) || 0;
+        return { player: p, points: pts, losses, isElim, elimOrder };
+      });
+
+      rows.sort((a, b) => {
+        if (!a.isElim && b.isElim) return -1;
+        if (a.isElim && !b.isElim) return 1;
+        if (b.points !== a.points) return b.points - a.points;
+        if (a.isElim && b.isElim && b.elimOrder !== a.elimOrder) return b.elimOrder - a.elimOrder;
+        return a.player.name.localeCompare(b.player.name, 'fr');
+      });
+
+      const aliveCount = rows.filter(r => !r.isElim).length;
+      return rows.map((r, idx) => ({
+        rank: idx + 1,
+        player: r.player,
+        points: r.points,
+        losses: r.losses,
+        isElim: r.isElim,
+        isWinner: !r.isElim && aliveCount === 1 && r.points > 0,
+        statusLabel: r.isElim
+          ? '❌ Éliminé (0 pt)'
+          : (aliveCount === 1 && r.points > 0 ? '👑 Dernier survivant' : '✅ En lice')
+      }));
+    }
+
+    function computeLeaderboardForGame(gameId) {
+      const entries = state.gameEntries?.[gameId] || {};
+      const rows = state.players.map(p => {
+        const raw = entries[p.id];
+        const hasValue = raw !== '' && raw !== undefined && raw !== null && !Number.isNaN(Number(raw));
+        const value = hasValue ? Number(raw) : -Infinity;
+        return { player: p, hasValue, value: hasValue ? Number(raw) : 0 };
+      });
+
+      rows.sort((a, b) => {
+        if (a.hasValue && !b.hasValue) return -1;
+        if (!a.hasValue && b.hasValue) return 1;
+        if (b.value !== a.value) return b.value - a.value;
+        return a.player.name.localeCompare(b.player.name, 'fr');
+      });
+
+      return rows.map((r, idx) => ({
+        rank: idx + 1,
+        player: r.player,
+        hasValue: r.hasValue,
+        value: r.value,
+        points: RANK_POINTS_SCALE[idx] ?? 0
+      }));
+    }
+
+    function setLiveStatus(label, dotClass) {
+      document.getElementById('liveStatus').textContent = label;
+      document.getElementById('liveDot').className = `inline-block w-2 h-2 rounded-full ${dotClass}`;
+    }
+
+    function launchConfetti(count = 55) {
+      const colors = ['#f3dfab', '#e2c074', '#ef4444', '#34d399', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+    }
+
+    function playRevealSound(rank) {
+      try {
+        stopRevealMusic();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        const ctx = sharedAudioCtx;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+
+        const playTone = (freq, start, dur, type = 'triangle', vol = 0.11) => {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.001, now + start);
+          gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + dur + 0.04);
+        };
+
+        // Jingle unique (pas de boucle infinie pour soulager le CPU mobile)
+        if (rank === 13) {
+          playTone(311, 0.0, 0.25, 'sawtooth', 0.08);
+          playTone(277, 0.28, 0.38, 'sawtooth', 0.08);
+        } else if (rank === 1) {
+          [523, 659, 784, 1046].forEach((n, i) => playTone(n, i * 0.14, 0.32, 'triangle', 0.12));
+        } else if (rank <= 3) {
+          [440, 554, 659, 880].forEach((n, i) => playTone(n, i * 0.12, 0.24, 'triangle', 0.10));
+        } else {
+          const base = 300 + (13 - rank) * 20;
+          playTone(base, 0.0, 0.18, 'triangle', 0.08);
+          playTone(base * 1.25, 0.18, 0.24, 'triangle', 0.09);
+        }
+      } catch (e) {}
+    }
+
+    function stopRevealMusic() {
+      if (revealMusicInterval) {
+        clearInterval(revealMusicInterval);
+        revealMusicInterval = null;
+      }
+    }
+
+    function closeRevealOverlayLocal() {
+      const overlay = document.getElementById('revealOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      if (revealAnimRaf) {
+        cancelAnimationFrame(revealAnimRaf);
+        revealAnimRaf = null;
+      }
+      if (revealBurstInterval) {
+        clearInterval(revealBurstInterval);
+        revealBurstInterval = null;
+      }
+      clearTimeout(revealAutoCloseTimer);
+      stopRevealMusic();
+    }
+
+    function playRevealAnimation(rank, player, score) {
+      const overlay = document.getElementById('revealOverlay');
+      const card = document.getElementById('revealOverlayCard');
+      const canvas = document.getElementById('revealFireworksCanvas');
+      if (!overlay || !card || !canvas || !player) return;
+
+      const theme = PLAYER_THEMES[player.name] || DEFAULT_THEME;
+      const intensity = Math.max(0.25, (14 - rank) / 13); // Croît du 13e (faible) au 1er (maximal)
+
+      // Seul l'administrateur voit le bouton Continuer
+      document.getElementById('closeRevealOverlayBtn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('revealWaitingAdminText')?.classList.toggle('hidden', isAdmin);
+
+      // Textes & style
+      let rankText = `#${rank} — Classement Final`;
+      if (rank === 13) rankText = '😅 #13 — MODE LOOSER ASSUMÉ';
+      else if (rank === 1) rankText = '👑 #1 — ROI DU JEU DE NOËL 2026 !';
+      else if (rank === 2) rankText = '🥈 #2 — Vice-Champion de Noël';
+      else if (rank === 3) rankText = '🥉 #3 — Médaille de Bronze';
+
+      card.className = `relative z-10 w-full max-w-lg mx-4 rounded-3xl p-7 sm:p-9 text-center border-2 shadow-2xl space-y-4 bg-gradient-to-br ${theme.gradient} ${theme.border}`;
+      document.getElementById('revealRankBadge').textContent = rankText;
+      document.getElementById('revealRankBadge').className = `inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-widest border ${rank === 1 ? 'bg-gold-400 text-pine-950 border-gold-200' : theme.accent}`;
+      document.getElementById('revealEmoji').textContent = rank === 1 ? `👑 ${theme.emoji}` : (rank === 13 ? `🐢 ${theme.emoji}` : theme.emoji);
+      document.getElementById('revealPlayerName').textContent = player.name;
+      document.getElementById('revealThemeLabel').textContent = theme.badge;
+      document.getElementById('revealThemeLabel').className = `inline-block px-4 py-1 rounded-full text-xs sm:text-sm font-bold border ${theme.accent}`;
+      document.getElementById('revealPunchline').textContent = rank === 13
+        ? `Courage ${player.name} ! L'essentiel c'est de participer… ${theme.line}`
+        : (rank === 1 ? `Légende absolue ! ${theme.line}` : theme.line);
+      document.getElementById('revealScore').textContent = `${score} pt${score > 1 ? 's' : ''}`;
+
+      overlay.classList.remove('hidden');
+      playRevealSound(rank);
+      if (rank <= 3) launchConfetti(rank === 1 ? 110 : 55);
+
+      // Feux d'artifice Canvas continus jusqu'à ce que l'administrateur clique sur Continuer
+      // Feux d'artifice Canvas légers (plafond 36 particules, DPR limité)
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const resize = () => {
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      const particles = [];
+      const colors = rank === 1
+        ? ['#f3dfab', '#e2c074', '#ffffff', '#ef4444', '#34d399']
+        : (rank === 13 ? ['#94a3b8', '#64748b'] : ['#f3dfab', '#34d399', '#60a5fa', '#fbbf24']);
+
+      const maxParticles = 36;
+      const spawnBurst = (cx, cy, count) => {
+        if (particles.length >= maxParticles) return;
+        const allowed = Math.min(count, maxParticles - particles.length);
+        for (let i = 0; i < allowed; i++) {
+          const angle = (Math.PI * 2 * i) / allowed + (Math.random() - 0.5) * 0.25;
+          const speed = (1.4 + Math.random() * 2.8) * (0.75 + intensity * 0.5);
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            radius: 2 + Math.random() * 1.8,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      };
+
+      const partsPerBurst = rank === 1 ? 18 : 10;
+      spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.32, partsPerBurst);
+      if (revealBurstInterval) clearInterval(revealBurstInterval);
+      const burstEveryMs = rank === 1 ? 1600 : 2400;
+      revealBurstInterval = setInterval(() => {
+        spawnBurst(
+          window.innerWidth * (0.2 + Math.random() * 0.6),
+          window.innerHeight * (0.18 + Math.random() * 0.35),
+          partsPerBurst
+        );
+      }, burstEveryMs);
+
+      if (revealAnimRaf) cancelAnimationFrame(revealAnimRaf);
+      const tick = () => {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.alpha -= 0.02;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        revealAnimRaf = requestAnimationFrame(tick);
+      };
+      revealAnimRaf = requestAnimationFrame(tick);
+    }
+
+    function triggerRevealForCount(count) {
+      if (count <= 0 || count > 13) return;
+      const ranking = getRanking();
+      const rank = 14 - count; // count=1 -> 13e, count=13 -> 1er
+      const player = ranking[rank - 1];
+      if (!player) return;
+      playRevealAnimation(rank, player, totalScore(player));
+    }
+
+    function loadLocalState() {
+      try {
+        const r = localStorage.getItem(STORAGE_STATE_KEY);
+        if (r) state = normalizeState(JSON.parse(r));
+      } catch (e) {}
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    async function saveState(nextState, notify = true, label = 'Sauvegardé') {
+      state = normalizeState(nextState);
+      state.updatedAt = Date.now();
+      saveLocalState();
+      render();
+      if (db && user && stateDocRef) {
+        try {
+          await setDoc(stateDocRef, state);
+          if (notify) showToast(label);
+        } catch (err) {
+          console.error(err);
+          if (notify) showToast('Erreur synchro Firestore', '⚠️');
+        }
+      } else if (notify) {
+        showToast('Sauvé en local uniquement (Firebase non connecté)', '⚠️');
+      }
+    }
+
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+      if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_FIREBASE_KEY);
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (p && p.apiKey && p.projectId) return p;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function parseFirebaseConfigText(rawText) {
+      const cleaned = rawText
+        .trim()
+        .replace(/^const\s+firebaseConfig\s*=\s*/i, '')
+        .replace(/;$/, '')
+        .replace(/([{,\s])([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"');
+      const parsed = JSON.parse(cleaned);
+      if (!parsed.apiKey || !parsed.projectId) throw new Error('apiKey et projectId requis');
+      return parsed;
+    }
+
+    async function initFirebase() {
+      const config = resolveFirebaseConfig();
+      if (!config) {
+        loadLocalState();
+        setLiveStatus('Mode local (pas de synchro)', 'bg-amber-400');
+        render();
+        return;
+      }
+      try {
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          user = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          user = (await signInAnonymously(auth)).user;
+        }
+        // Chemin à 4 segments (pair) : collection "tournaments", document appId
+        stateDocRef = doc(db, 'tournaments', appId);
+        onSnapshot(stateDocRef, (snap) => {
+          if (snap.exists()) {
+            state = normalizeState(snap.data());
+            saveLocalState();
+            setLiveStatus('En direct (temps réel)', 'bg-emerald-400');
+            if (state.confettiTrigger > lastConfettiTrigger) {
+              lastConfettiTrigger = state.confettiTrigger;
+              launchConfetti(70);
+            }
+            if (state.revealAnimTrigger > lastRevealAnimTrigger) {
+              lastRevealAnimTrigger = state.revealAnimTrigger;
+              if (state.revealOverlayOpen) triggerRevealForCount(state.revealedCount);
+            }
+            if (state.revealCloseTrigger > lastRevealCloseTrigger) {
+              lastRevealCloseTrigger = state.revealCloseTrigger;
+              closeRevealOverlayLocal();
+            }
+          } else {
+            saveState(state, false);
+            setLiveStatus('En direct (initialisé)', 'bg-emerald-400');
+          }
+          render();
+        }, (err) => {
+          console.error(err);
+          setLiveStatus('Erreur règles Firestore', 'bg-red-400');
+        });
+      } catch (err) {
+        console.error(err);
+        loadLocalState();
+        setLiveStatus('Mode local (erreur Firebase)', 'bg-amber-400');
+        render();
+      }
+    }
+
+    function updatePlayerBadge() {
+      const me = state.players.find(p => p.id === selectedPlayerId);
+      document.getElementById('playerBadge').textContent = me ? `👤 Connecté : ${me.name}` : '👤 Invité non identifié';
+    }
+
+    function openIdentifyModal() {
+      pendingIdentifyPlayerId = '';
+      document.getElementById('identifyStepPick').classList.remove('hidden');
+      document.getElementById('identifyStepPin').classList.add('hidden');
+      document.getElementById('identifyPinError').classList.add('hidden');
+      document.getElementById('identifyPinInput').value = '';
+
+      const grid = document.getElementById('identifyPlayerGrid');
+      grid.innerHTML = state.players.map(p => `
+        <button data-pick-player="${p.id}" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+          p.id === selectedPlayerId
+            ? 'bg-gold-500 text-pine-950 border-gold-300 shadow'
+            : 'bg-pine-950/80 text-cream-100 border-gold-400/25 hover:bg-pine-800'
+        }">${escapeHtml(p.name)}</button>
+      `).join('');
+      grid.querySelectorAll('[data-pick-player]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = state.players.find(p => p.id === btn.dataset.pickPlayer);
+          if (!picked) return;
+          pendingIdentifyPlayerId = picked.id;
+          document.getElementById('identifyPendingName').textContent = picked.name;
+          document.getElementById('identifyPinInput').value = '';
+          document.getElementById('identifyPinError').classList.add('hidden');
+          document.getElementById('identifyStepPick').classList.add('hidden');
+          document.getElementById('identifyStepPin').classList.remove('hidden');
+          setTimeout(() => document.getElementById('identifyPinInput').focus(), 50);
+        });
+      });
+      document.getElementById('identifyModal').classList.remove('hidden');
+    }
+
+    function openPlayerPinsModal() {
+      const table = document.getElementById('playerPinsTable');
+      table.innerHTML = state.players.map(p => `
+        <div class="flex items-center justify-between px-4 py-2.5 text-sm">
+          <span class="font-semibold text-cream-100">${escapeHtml(p.name)}</span>
+          <span class="font-mono font-extrabold tracking-widest text-gold-300 bg-pine-900 px-3 py-1 rounded-lg border border-gold-400/25">${escapeHtml(p.pin)}</span>
+        </div>
+      `).join('');
+      document.getElementById('playerPinsModal').classList.remove('hidden');
+    }
+
+    function render() {
+      updatePlayerBadge();
+      document.getElementById('adminBanner').classList.toggle('hidden', !isAdmin);
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === currentTab));
+      const c = document.getElementById('appContent');
+      if (currentTab === 'scoreboard') c.innerHTML = renderScoreboard();
+      else if (currentTab === 'duels') c.innerHTML = renderDuels();
+      else if (currentTab === 'chips') c.innerHTML = renderChips();
+      else if (currentTab === 'bonus') c.innerHTML = renderBonus();
+      else if (currentTab === 'missions') c.innerHTML = renderMissions();
+      else if (currentTab === 'reveal') c.innerHTML = renderReveal();
+      bindDynamicEvents();
+    }
+
+    function renderScoreboard() {
+      const me = state.players.find(p => p.id === selectedPlayerId);
+      const ranking = getRanking();
+      const myRank = me ? ranking.findIndex(p => p.id === me.id) + 1 : null;
+      const isRevealFinished = state.revealUnlocked && state.revealedCount >= state.players.length;
+      const canSeeAll = isAdmin || isRevealFinished;
+
+      const myCard = !me ? `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 border border-gold-400/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-gold-300">Identifie-toi pour voir ton score</h2>
+            <p class="text-xs sm:text-sm text-cream-200/85 mt-1">Chacun voit uniquement son propre score jusqu'à la Révélation finale.</p>
+          </div>
+          <button id="ctaIdentifyBtn" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm shrink-0 shadow">🪪 Choisir mon prénom</button>
+        </div>
+      ` : `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 border border-gold-400/50 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-gold-300 font-semibold">Mon espace personnel</span>
+              <h2 class="font-display text-2xl font-bold text-cream-50">${escapeHtml(me.name)}</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-3xl font-extrabold text-gold-300">${totalScore(me)} pts</div>
+              <div class="text-xs ${me.eliminated ? 'text-red-300' : 'text-emerald-300'} font-semibold">
+                ${me.eliminated ? '❌ Éliminé des duels' : '✅ En lice'} ${canSeeAll && myRank ? `• Rang #${myRank}` : '• Classement masqué'}
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="rounded-2xl bg-pine-950/75 p-3 border border-gold-400/15"><div class="text-[11px] text-cream-200/70">Jeux 1 à 4</div><div class="text-lg font-bold">${sumGamePoints(me)}</div></div>
+            <div class="rounded-2xl bg-pine-950/75 p-3 border border-gold-400/15"><div class="text-[11px] text-cream-200/70">Blind Chips</div><div class="text-lg font-bold">${me.chipsPoints}</div></div>
+            <div class="rounded-2xl bg-pine-950/75 p-3 border border-gold-400/15"><div class="text-[11px] text-cream-200/70">Équilibre Bonus</div><div class="text-lg font-bold">${me.bonusPoints}</div></div>
+            <div class="rounded-2xl bg-pine-950/75 p-3 border border-gold-400/15"><div class="text-[11px] text-cream-200/70">Mission Secrète</div><div class="text-lg font-bold">${me.missionPoints}</div></div>
+          </div>
+          ${(Number(me.adminAdjustPoints) || 0) !== 0 ? `<div class="mt-2.5 text-xs text-gold-300/90 text-right">Ajustement Admin : ${me.adminAdjustPoints > 0 ? '+' : ''}${me.adminAdjustPoints} pt${Math.abs(me.adminAdjustPoints) > 1 ? 's' : ''}</div>` : ''}
+        </div>
+      `;
+
+      const adminControls = isAdmin ? `
+        <div class="rounded-3xl glass-card p-4 sm:p-5 border border-gold-400/35 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-gold-300">🛠️ Outils Admin — Corrections & Tests</h3>
+            <p class="text-xs text-cream-200/80">Ajustez manuellement le bonus/ajustement de n'importe qui ou remettez tous les scores à zéro après vos tests.</p>
+          </div>
+          <button id="resetAllScoresBtn" class="px-4 py-2.5 rounded-xl bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 font-bold text-xs sm:text-sm border border-red-400/40">
+            🧹 Réinitialiser tous les scores
+          </button>
+        </div>
+      ` : '';
+
+      const rows = state.players.map((p) => {
+        const isMe = p.id === selectedPlayerId;
+        const showScore = isAdmin || isMe || isRevealFinished;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl ${isMe ? 'bg-gold-500/15 border border-gold-400/50' : 'bg-pine-950/65 border border-gold-400/15'}">
+            <div class="flex items-center gap-3 min-w-0">
+              ${isAdmin
+                ? `<input data-rename-player="${p.id}" value="${escapeHtml(p.name)}" class="px-2.5 py-1 rounded-lg bg-pine-900 border border-gold-400/30 text-sm text-cream-50 w-36 sm:w-44" />`
+                : `<span class="font-semibold text-sm sm:text-base truncate">${escapeHtml(p.name)}</span>`}
+              ${isMe ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-300 font-semibold">Moi</span>` : ''}
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${p.eliminated ? 'bg-red-900/70 text-red-200' : 'bg-emerald-900/60 text-emerald-200'}">${p.eliminated ? 'Éliminé' : 'En lice'}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${showScore
+                ? `<span class="font-extrabold text-sm sm:text-base text-gold-300 mr-1">${totalScore(p)} pts</span>`
+                : `<span class="text-xs italic text-cream-200/60 bg-pine-900/80 px-2.5 py-1 rounded-lg">🔒 Secret</span>`}
+              ${isAdmin ? `
+                <button data-adjust-pts="${p.id}" data-delta="-1" title="Retirer 1 pt" class="px-2 py-1 rounded-lg text-xs font-bold bg-burgundy-800 text-cream-50 hover:bg-burgundy-700">-1</button>
+                <button data-adjust-pts="${p.id}" data-delta="1" title="Ajouter 1 pt" class="px-2 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-pine-950 hover:bg-emerald-500">+1</button>
+                <button data-toggle-elim="${p.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-gold-400/25 bg-pine-900 hover:bg-pine-800">${p.eliminated ? 'Repêcher' : 'Éliminer'}</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `${adminControls}${myCard}
+        <div class="rounded-3xl glass-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-display text-xl font-bold">Participants (13)</h3>
+            ${isAdmin ? `<button id="saveNamesBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gold-500 text-pine-950">💾 Enregistrer les prénoms</button>` : ''}
+          </div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
+    }
+
+    function renderDuels() {
+      const cards = DUEL_GAMES.map(game => {
+        const isValidated = Boolean(state.gameValidated?.[game.id]);
+        const badge = isValidated
+          ? `<span class="text-xs px-2.5 py-1 rounded-full bg-emerald-900/80 text-emerald-200 border border-emerald-400/40">✅ Envoyé au classement</span>`
+          : `<span class="text-xs px-2.5 py-1 rounded-full bg-pine-950/80 text-gold-300 border border-gold-400/25">⏳ En cours</span>`;
+
+        if (game.type === 'duel') {
+          const duel = state.duels.find(d => d.gameId === game.id) || { gameId: game.id, playerA: '', playerB: '', winnerId: '' };
+          const matches = Array.isArray(state.duelMatches?.[game.id]) ? state.duelMatches[game.id] : [];
+          const elimSet = new Set(state.gameEliminated?.[game.id] || []);
+          const alivePlayers = state.players.filter(p => !elimSet.has(p.id));
+          const elimPlayers = state.players.filter(p => elimSet.has(p.id));
+          const lb = computeDuelLeaderboard(game.id);
+
+          const opts = (sel) => `<option value="">— Choisir un joueur en lice —</option>` + alivePlayers.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+          const pA = alivePlayers.find(p => p.id === duel.playerA);
+          const pB = alivePlayers.find(p => p.id === duel.playerB);
+
+          return `
+            <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-lg sm:text-xl font-bold text-gold-300">${game.name}</h3>
+                  <p class="text-xs sm:text-sm text-cream-200/80">${game.desc}</p>
+                  <p class="text-[11px] text-emerald-300/90 mt-1">Joueurs encore en lice : <strong>${alivePlayers.length}</strong> / 13 ${alivePlayers.length === 1 ? `— 👑 Vainqueur : <strong>${escapeHtml(alivePlayers[0].name)}</strong>` : ''}</p>
+                </div>
+                ${badge}
+              </div>
+
+              ${isAdmin ? `
+                <div class="rounded-2xl bg-pine-950/75 border border-gold-400/25 p-4 space-y-3">
+                  <div class="text-xs font-bold uppercase tracking-wider text-gold-300">⚔️ Nouveau duel (le gagnant +1 pt reste en lice, le perdant est éliminé)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <select data-duel-a="${game.id}" class="px-3 py-2.5 rounded-xl bg-pine-900 border border-gold-400/30 text-sm">${opts(duel.playerA)}</select>
+                    <select data-duel-b="${game.id}" class="px-3 py-2.5 rounded-xl bg-pine-900 border border-gold-400/30 text-sm">${opts(duel.playerB)}</select>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button data-record-duel="${game.id}" data-winner="${duel.playerA}" ${!pA || !pB || pA.id === pB.id ? 'disabled' : ''} class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-pine-950 disabled:opacity-40 hover:bg-emerald-500">
+                      🏆 Victoire ${pA ? escapeHtml(pA.name) : 'Joueur A'} (+1 pt, élimine ${pB ? escapeHtml(pB.name) : 'B'})
+                    </button>
+                    <button data-record-duel="${game.id}" data-winner="${duel.playerB}" ${!pA || !pB || pA.id === pB.id ? 'disabled' : ''} class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-pine-950 disabled:opacity-40 hover:bg-emerald-500">
+                      🏆 Victoire ${pB ? escapeHtml(pB.name) : 'Joueur B'} (+1 pt, élimine ${pA ? escapeHtml(pA.name) : 'A'})
+                    </button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-pine-950/60 border border-gold-400/20 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-300">🩺 Réintégrer un éliminé (${game.name})</span>
+                    <button data-reset-game-duels="${game.id}" class="text-[11px] px-2.5 py-1 rounded-lg bg-burgundy-800 text-cream-100 hover:bg-burgundy-700">Réinitialiser ce jeu</button>
+                  </div>
+                  ${elimPlayers.length === 0
+                    ? `<p class="text-xs text-cream-200/70">Aucun joueur éliminé dans ce jeu.</p>`
+                    : `<div class="flex flex-wrap gap-2">${elimPlayers.map(p => `<button data-revive-game-player="${game.id}" data-player-id="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30">♻️ Réintégrer ${escapeHtml(p.name)}</button>`).join('')}</div>`}
+                </div>
+              ` : ''}
+
+              ${matches.length > 0 ? `
+                <div class="rounded-2xl bg-pine-950/60 border border-gold-400/15 p-3 space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-cream-200/70 mb-1">Historique des duels (${matches.length})</div>
+                  ${matches.map((m, i) => {
+                    const w = state.players.find(p => p.id === m.winnerId)?.name || '?';
+                    const l = state.players.find(p => p.id === m.loserId)?.name || '?';
+                    return `<div class="text-xs text-cream-200/85 flex justify-between"><span>Duel #${i + 1} : <strong>${escapeHtml(w)}</strong> bat ${escapeHtml(l)}</span><span class="text-emerald-300 font-semibold">+1 pt</span></div>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <div class="rounded-2xl bg-pine-950/75 border border-gold-400/20 p-3.5 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-gold-300 mb-2">📊 Classement en direct — ${game.name}</div>
+                ${lb.map(row => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-xl ${row.isWinner ? 'bg-emerald-950/70 border border-emerald-400/45' : row.isElim ? 'bg-burgundy-950/55 border border-red-400/30 opacity-80' : (row.player.id === selectedPlayerId ? 'bg-gold-500/15 border border-gold-400/40' : 'bg-pine-900/50')} text-xs sm:text-sm">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 font-extrabold text-gold-300">#${row.rank}</span>
+                      <span class="font-semibold">${escapeHtml(row.player.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="text-cream-200/80">${row.statusLabel}</span>
+                      <span class="font-extrabold text-emerald-300 w-16 text-right">${row.points} pt${row.points > 1 ? 's' : ''}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${isAdmin ? `
+                <div class="flex justify-end">
+                  <button data-validate-game="${game.id}" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-xs sm:text-sm">
+                    📤 Valider la fin du jeu & envoyer au classement général
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        const unit = game.type === 'chrono' ? 'sec' : 'réussites';
+        const leaderboard = computeLeaderboardForGame(game.id);
+        const entries = state.gameEntries?.[game.id] || {};
+        return `
+          <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-gold-300">${game.name}</h3>
+                <p class="text-xs sm:text-sm text-cream-200/80">${game.desc}</p>
+                <p class="text-[11px] text-gold-300/85 mt-1">Barème : 1er = 6 pts • 2-3e = 5 pts • 4-5e = 4 pts • 6-7e = 3 pts • 8-9e = 2 pts • 10-11e = 1 pt • 12-13e = 0 pt</p>
+              </div>
+              ${badge}
+            </div>
+
+            ${isAdmin ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${state.players.map(p => `
+                  <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-pine-950/80 border border-gold-400/20 text-xs sm:text-sm">
+                    <span class="truncate font-semibold">${escapeHtml(p.name)}</span>
+                    <input type="number" step="${game.type === 'chrono' ? '0.1' : '1'}" min="0" data-game-entry="${game.id}" data-player-id="${p.id}" value="${escapeHtml(entries[p.id] ?? '')}" placeholder="${unit}" class="w-24 px-2 py-1 rounded-lg bg-pine-900 border border-gold-400/30 text-right text-cream-50" />
+                  </label>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="rounded-2xl bg-pine-950/75 border border-gold-400/20 p-3.5 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300 mb-2">📊 Classement en direct — ${game.name}</div>
+              ${leaderboard.map(row => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl ${row.player.id === selectedPlayerId ? 'bg-gold-500/15 border border-gold-400/40' : 'bg-pine-900/50'} text-xs sm:text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-7 font-extrabold text-gold-300">#${row.rank}</span>
+                    <span class="font-semibold">${escapeHtml(row.player.name)}</span>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="text-cream-200/80">${row.hasValue ? `${row.value} ${unit}` : '—'}</span>
+                    <span class="font-extrabold text-emerald-300 w-14 text-right">+${row.points} pt${row.points > 1 ? 's' : ''}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${isAdmin ? `
+              <div class="flex justify-end">
+                <button data-validate-game="${game.id}" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-xs sm:text-sm">
+                  📤 Valider la fin du jeu & envoyer au classement général
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      return cards;
+    }
+
+    function renderChips() {
+      const targetId = isAdmin ? (document.getElementById('chipsAdminSelect')?.value || selectedPlayerId || state.players[0].id) : selectedPlayerId;
+      const target = state.players.find(p => p.id === targetId);
+      const savedAns = (target && state.chipsAnswers[target.id]) || ['', '', '', '', ''];
+      const ans = (target && Array.isArray(chipsDrafts[target.id])) ? chipsDrafts[target.id] : savedAns;
+      return `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 class="font-display text-xl font-bold text-gold-300">Jeu 5 : Blind Chips</h3>
+            <p class="text-xs sm:text-sm text-cream-200/85 mt-1">5 goûts en champ libre (0 à 5 pts attribués par l'Admin).</p>
+          </div>
+          ${!selectedPlayerId && !isAdmin
+            ? `<div class="rounded-2xl bg-burgundy-900/70 p-4 text-sm">Clique sur <strong>🪪 Qui suis-je ?</strong> pour envoyer tes 5 goûts.</div>`
+            : `
+              <div class="rounded-2xl bg-pine-950/70 border border-gold-400/25 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-bold">Réponses de ${target ? escapeHtml(target.name) : 'Joueur'}</span>
+                  ${isAdmin ? `<select id="chipsAdminSelect" class="px-3 py-1.5 rounded-xl bg-pine-900 border border-gold-400/30 text-xs">${state.players.map(p => `<option value="${p.id}" ${p.id === targetId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}</select>` : ''}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                  ${CHIP_LABELS.map((lbl, i) => `<div><label class="block text-[11px] text-gold-300 mb-1">${lbl}</label><input data-chip-input="${i}" data-chip-player="${targetId}" value="${escapeHtml(ans[i] || '')}" class="w-full px-3 py-2 rounded-xl bg-pine-900 border border-gold-400/25 text-sm" /></div>`).join('')}
+                </div>
+                <button id="saveChipsAnswersBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm">📤 Envoyer mes 5 goûts</button>
+              </div>
+            `}
+          ${isAdmin ? `
+            <div class="border-t border-gold-400/20 pt-4 space-y-2">
+              ${state.players.map(p => `
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-pine-950/65 text-xs sm:text-sm">
+                  <div><span class="font-bold">${escapeHtml(p.name)}</span><span class="text-cream-200/75 ml-2">${(state.chipsAnswers[p.id] || []).filter(Boolean).join(' • ') || 'Aucune réponse'}</span></div>
+                  <div class="flex gap-1">${[0,1,2,3,4,5].map(pts => `<button data-chips-pts="${p.id}" data-pts="${pts}" class="px-2.5 py-1 rounded-lg font-bold ${p.chipsPoints === pts ? 'bg-gold-500 text-pine-950' : 'bg-pine-900'}">${pts}</button>`).join('')}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBonus() {
+      return `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-4">
+          <h3 class="font-display text-xl font-bold text-gold-300">Jeu Bonus : L'équilibre impossible (0 à 3 pts)</h3>
+          <div class="space-y-2">
+            ${state.players.map(p => `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-pine-950/70 border border-gold-400/20">
+                <span class="font-bold text-sm">${escapeHtml(p.name)}</span>
+                <div class="flex gap-1.5">${[0,1,2,3].map(pts => `<button data-bonus-pts="${p.id}" data-pts="${pts}" ${!isAdmin ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold ${p.bonusPoints === pts ? 'bg-gold-500 text-pine-950' : 'bg-pine-900 border border-gold-400/20'}">${pts} pt${pts > 1 ? 's' : ''}</button>`).join('')}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMissions() {
+      return `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 class="font-display text-xl font-bold text-gold-300">Missions Secrètes (0 à 3 pts)</h3></div>
+            ${isAdmin ? `<button id="validateMissionsBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm">🎬 Valider & ouvrir la Révélation</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${state.players.map(p => `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-pine-950/70 border border-gold-400/20">
+                <span class="font-bold text-sm">${escapeHtml(p.name)}</span>
+                <div class="flex gap-1.5">${[0,1,2,3].map(pts => `<button data-mission-pts="${p.id}" data-pts="${pts}" ${!isAdmin ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold ${p.missionPoints === pts ? 'bg-gold-500 text-pine-950' : 'bg-pine-900 border border-gold-400/20'}">${pts} pt${pts > 1 ? 's' : ''}</button>`).join('')}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReveal() {
+      const ranking = getRanking();
+      const total = ranking.length;
+      const revealedSet = new Set();
+      for (let i = 0; i < state.revealedCount; i++) revealedSet.add(total - 1 - i);
+      if (!state.revealUnlocked && !isAdmin) {
+        return `<div class="rounded-3xl glass-card p-8 text-center space-y-2"><div class="text-4xl">🎄🔒</div><h3 class="font-display text-2xl font-bold text-gold-300">Révélation finale en attente</h3></div>`;
+      }
+      const list = [...ranking].reverse().map((player, revIdx) => {
+        const rank = total - revIdx;
+        const origIdx = total - 1 - revIdx;
+        const isRev = revealedSet.has(origIdx);
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        return `
+          <div class="flex items-center justify-between px-4 py-3.5 rounded-2xl border ${
+            isRev
+              ? (rank === 1 ? 'bg-gradient-to-r from-gold-500/30 to-burgundy-800/60 border-gold-300' : 'bg-pine-950/85 border-gold-400/35')
+              : 'bg-pine-950/40 border-gold-400/15 opacity-75'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="w-10 text-center font-extrabold text-lg text-gold-300">${medal}</span>
+              <span class="font-display text-lg font-bold">${isRev ? escapeHtml(player.name) : `Enveloppe scellée — #${rank}`}</span>
+            </div>
+            <div class="font-extrabold text-gold-300">${isRev ? `${totalScore(player)} pts` : '???'}</div>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="rounded-3xl glass-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-2xl font-bold text-gold-300">🎭 Révélation Finale (13e → 1er)</h3>
+              <p class="text-xs text-cream-200/80">${state.revealedCount} / ${total} places révélées</p>
+            </div>
+            ${isAdmin ? `
+              <div class="flex flex-wrap gap-2">
+                <button id="revealNextBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-pine-950 font-bold text-sm">✨ Révéler la place suivante</button>
+                <button id="revealAllBtn" class="px-3.5 py-2.5 rounded-xl bg-pine-800 text-xs font-semibold">Tout révéler</button>
+                <button id="resetRevealBtn" class="px-3.5 py-2.5 rounded-xl bg-burgundy-800 text-xs font-semibold">Réinitialiser</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="space-y-2">${list}</div>
+        </div>
+      `;
+    }
+
+    function bindDynamicEvents() {
+      document.getElementById('ctaIdentifyBtn')?.addEventListener('click', openIdentifyModal);
+      document.getElementById('resetAllScoresBtn')?.addEventListener('click', async () => {
+        const players = state.players.map(p => ({
+          ...p,
+          eliminated: false,
+          duelPoints: 0,
+          gamePoints: { g1: 0, g2: 0, g3: 0, g4: 0 },
+          chipsPoints: 0,
+          bonusPoints: 0,
+          missionPoints: 0,
+          adminAdjustPoints: 0
+        }));
+        const duels = DUEL_GAMES.map((g) => ({ gameId: g.id, playerA: '', playerB: '', winnerId: '', validated: false }));
+        await saveState({
+          ...state,
+          players,
+          duels,
+          duelMatches: { g1: [], g2: [] },
+          gameEliminated: { g1: [], g2: [] },
+          gameEntries: { g3: {}, g4: {} },
+          gameValidated: { g1: false, g2: false, g3: false, g4: false },
+          missionsValidated: false,
+          revealUnlocked: false,
+          revealedCount: 0
+        }, true, 'Tous les scores réinitialisés');
+      });
+      document.querySelectorAll('[data-adjust-pts]').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.dataset.adjustPts;
+        const delta = Number(btn.dataset.delta) || 0;
+        const players = state.players.map(p => {
+          if (p.id !== id) return p;
+          const nextAdjust = (Number(p.adminAdjustPoints) || 0) + delta;
+          return { ...p, adminAdjustPoints: nextAdjust };
+        });
+        await saveState({ ...state, players }, true, `Ajustement ${delta > 0 ? '+1' : '-1'} pt`);
+      }));
+      document.getElementById('saveNamesBtn')?.addEventListener('click', async () => {
+        const players = state.players.map(p => ({ ...p, name: document.querySelector(`[data-rename-player="${p.id}"]`)?.value.trim() || p.name }));
+        await saveState({ ...state, players }, true, 'Prénoms mis à jour');
+      });
+      document.querySelectorAll('[data-toggle-elim]').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.dataset.toggleElim;
+        await saveState({ ...state, players: state.players.map(p => p.id === id ? { ...p, eliminated: !p.eliminated } : p) }, true, 'Statut mis à jour');
+      }));
+      document.querySelectorAll('[data-duel-a]').forEach(sel => sel.addEventListener('change', async () => {
+        await saveState({ ...state, duels: state.duels.map(d => d.gameId === sel.dataset.duelA ? { ...d, playerA: sel.value, winnerId: '' } : d) }, false);
+      }));
+      document.querySelectorAll('[data-duel-b]').forEach(sel => sel.addEventListener('change', async () => {
+        await saveState({ ...state, duels: state.duels.map(d => d.gameId === sel.dataset.duelB ? { ...d, playerB: sel.value, winnerId: '' } : d) }, false);
+      }));
+      document.querySelectorAll('[data-record-duel]').forEach(btn => btn.addEventListener('click', async () => {
+        const gameId = btn.dataset.recordDuel;
+        const winnerId = btn.dataset.winner;
+        const duel = state.duels.find(d => d.gameId === gameId);
+        if (!duel || !duel.playerA || !duel.playerB || duel.playerA === duel.playerB || !winnerId) return;
+        const loserId = winnerId === duel.playerA ? duel.playerB : duel.playerA;
+        const matches = [...(state.duelMatches?.[gameId] || []), { playerA: duel.playerA, playerB: duel.playerB, winnerId, loserId }];
+        const elimSet = new Set(state.gameEliminated?.[gameId] || []);
+        elimSet.delete(winnerId);
+        elimSet.add(loserId);
+        const duels = state.duels.map(d => d.gameId === gameId ? { ...d, playerA: winnerId, playerB: '', winnerId: '' } : d);
+        await saveState({
+          ...state,
+          duels,
+          duelMatches: { ...(state.duelMatches || {}), [gameId]: matches },
+          gameEliminated: { ...(state.gameEliminated || {}), [gameId]: [...elimSet] }
+        }, true, 'Duel enregistré (+1 pt & élimination)');
+      }));
+      document.querySelectorAll('[data-revive-game-player]').forEach(btn => btn.addEventListener('click', async () => {
+        const gameId = btn.dataset.reviveGamePlayer;
+        const playerId = btn.dataset.playerId;
+        const elimSet = new Set(state.gameEliminated?.[gameId] || []);
+        elimSet.delete(playerId);
+        await saveState({
+          ...state,
+          gameEliminated: { ...(state.gameEliminated || {}), [gameId]: [...elimSet] }
+        }, true, 'Joueur réintégré dans le jeu');
+      }));
+      document.querySelectorAll('[data-reset-game-duels]').forEach(btn => btn.addEventListener('click', async () => {
+        const gameId = btn.dataset.resetGameDuels;
+        const duels = state.duels.map(d => d.gameId === gameId ? { ...d, playerA: '', playerB: '', winnerId: '', validated: false } : d);
+        const players = state.players.map(p => {
+          const gp = { ...(p.gamePoints || { g1: 0, g2: 0, g3: 0, g4: 0 }), [gameId]: 0 };
+          return { ...p, gamePoints: gp, duelPoints: gp.g1 + gp.g2 + gp.g3 + gp.g4 };
+        });
+        await saveState({
+          ...state,
+          players,
+          duels,
+          duelMatches: { ...(state.duelMatches || {}), [gameId]: [] },
+          gameEliminated: { ...(state.gameEliminated || {}), [gameId]: [] },
+          gameValidated: { ...(state.gameValidated || {}), [gameId]: false }
+        }, true, 'Jeu réinitialisé');
+      }));
+      document.querySelectorAll('[data-validate-game]').forEach(btn => btn.addEventListener('click', async () => {
+        const gameId = btn.dataset.validateGame;
+        let players = state.players.map(p => ({ ...p, gamePoints: { ...(p.gamePoints || { g1: 0, g2: 0, g3: 0, g4: 0 }) } }));
+        let duels = [...state.duels];
+
+        if (gameId === 'g1' || gameId === 'g2') {
+          const lb = computeDuelLeaderboard(gameId);
+          const ptsMap = new Map(lb.map(r => [r.player.id, r.points]));
+          players = players.map(p => {
+            p.gamePoints[gameId] = ptsMap.get(p.id) ?? 0;
+            p.duelPoints = p.gamePoints.g1 + p.gamePoints.g2 + p.gamePoints.g3 + p.gamePoints.g4;
+            return p;
+          });
+          duels = duels.map(d => d.gameId === gameId ? { ...d, validated: true } : d);
+        } else {
+          const lb = computeLeaderboardForGame(gameId);
+          const ptsMap = new Map(lb.map(r => [r.player.id, r.points]));
+          players = players.map(p => {
+            p.gamePoints[gameId] = ptsMap.get(p.id) ?? 0;
+            p.duelPoints = p.gamePoints.g1 + p.gamePoints.g2 + p.gamePoints.g3 + p.gamePoints.g4;
+            return p;
+          });
+        }
+
+        const gameValidated = { ...(state.gameValidated || {}), [gameId]: true };
+        await saveState({ ...state, players, duels, gameValidated }, true, 'Jeu validé & envoyé au classement');
+      }));
+
+      // Saisie en direct des scores des Jeux 3 et 4 (sans perdre le focus pendant la frappe)
+      document.querySelectorAll('[data-game-entry]').forEach(input => {
+        input.addEventListener('input', () => {
+          const gameId = input.dataset.gameEntry;
+          const playerId = input.dataset.playerId;
+          const nextEntries = {
+            ...(state.gameEntries?.[gameId] || {}),
+            [playerId]: input.value
+          };
+          state = normalizeState({
+            ...state,
+            gameEntries: {
+              ...(state.gameEntries || {}),
+              [gameId]: nextEntries
+            }
+          });
+          saveLocalState();
+
+          clearTimeout(gameEntryDebounceTimer);
+          gameEntryDebounceTimer = setTimeout(async () => {
+            state.updatedAt = Date.now();
+            saveLocalState();
+            if (db && user && stateDocRef) {
+              try {
+                await setDoc(stateDocRef, state);
+              } catch (err) {
+                console.error(err);
+              }
+            }
+          }, 350);
+        });
+
+        input.addEventListener('change', async () => {
+          clearTimeout(gameEntryDebounceTimer);
+          await saveState(state, false);
+          render();
+        });
+      });
+
+      document.getElementById('chipsAdminSelect')?.addEventListener('change', () => render());
+      document.querySelectorAll('[data-chip-input]').forEach(input => {
+        input.addEventListener('input', () => {
+          const pid = input.dataset.chipPlayer;
+          const idx = Number(input.dataset.chipInput);
+          if (!Array.isArray(chipsDrafts[pid])) {
+            const base = state.chipsAnswers[pid] || ['', '', '', '', ''];
+            chipsDrafts[pid] = [base[0] || '', base[1] || '', base[2] || '', base[3] || '', base[4] || ''];
+          }
+          chipsDrafts[pid][idx] = input.value;
+        });
+      });
+      document.getElementById('saveChipsAnswersBtn')?.addEventListener('click', async () => {
+        const inputs = [...document.querySelectorAll('[data-chip-input]')];
+        if (!inputs.length) return;
+        const pid = inputs[0].dataset.chipPlayer;
+        const values = inputs.map(i => i.value.trim());
+        delete chipsDrafts[pid];
+        await saveState({ ...state, chipsAnswers: { ...state.chipsAnswers, [pid]: values } }, true, 'Réponses envoyées');
+      });
+      document.querySelectorAll('[data-chips-pts]').forEach(btn => btn.addEventListener('click', async () => {
+        await saveState({ ...state, players: state.players.map(p => p.id === btn.dataset.chipsPts ? { ...p, chipsPoints: Number(btn.dataset.pts) } : p) }, true, 'Blind Chips noté');
+      }));
+      document.querySelectorAll('[data-bonus-pts]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        await saveState({ ...state, players: state.players.map(p => p.id === btn.dataset.bonusPts ? { ...p, bonusPoints: Number(btn.dataset.pts) } : p) }, true, 'Bonus noté');
+      }));
+      document.querySelectorAll('[data-mission-pts]').forEach(btn => btn.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        await saveState({ ...state, players: state.players.map(p => p.id === btn.dataset.missionPts ? { ...p, missionPoints: Number(btn.dataset.pts) } : p) }, true, 'Mission notée');
+      }));
+      document.getElementById('validateMissionsBtn')?.addEventListener('click', async () => {
+        currentTab = 'reveal';
+        await saveState({ ...state, missionsValidated: true, revealUnlocked: true }, true, 'Révélation prête');
+      });
+      document.getElementById('revealNextBtn')?.addEventListener('click', async () => {
+        const nextCount = Math.min(13, state.revealedCount + 1);
+        const nextTrigger = (state.revealAnimTrigger || 0) + 1;
+        lastRevealAnimTrigger = nextTrigger;
+        await saveState({
+          ...state,
+          revealUnlocked: true,
+          revealedCount: nextCount,
+          revealAnimTrigger: nextTrigger,
+          revealOverlayOpen: true,
+          confettiTrigger: nextCount >= 11 ? (state.confettiTrigger || 0) + 1 : state.confettiTrigger
+        }, true, `Place #${14 - nextCount} révélée`);
+        triggerRevealForCount(nextCount);
+      });
+      document.getElementById('closeRevealOverlayBtn')?.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        const nextClose = (state.revealCloseTrigger || 0) + 1;
+        lastRevealCloseTrigger = nextClose;
+        closeRevealOverlayLocal();
+        await saveState({
+          ...state,
+          revealOverlayOpen: false,
+          revealCloseTrigger: nextClose
+        }, false);
+      });
+      document.getElementById('resetRevealBtn')?.addEventListener('click', async () => {
+        await saveState({ ...state, revealedCount: 0 }, true, 'Suspense réinitialisé');
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { currentTab = btn.dataset.tab; render(); }));
+    document.getElementById('identifyBtn').addEventListener('click', openIdentifyModal);
+    document.getElementById('closeIdentifyModal').addEventListener('click', () => document.getElementById('identifyModal').classList.add('hidden'));
+    document.getElementById('closeIdentifyModal2').addEventListener('click', () => document.getElementById('identifyModal').classList.add('hidden'));
+    document.getElementById('backIdentifyPickBtn').addEventListener('click', () => {
+      document.getElementById('identifyStepPin').classList.add('hidden');
+      document.getElementById('identifyStepPick').classList.remove('hidden');
+      document.getElementById('identifyPinError').classList.add('hidden');
+    });
+    document.getElementById('confirmIdentifyPinBtn').addEventListener('click', () => {
+      const picked = state.players.find(p => p.id === pendingIdentifyPlayerId);
+      const entered = document.getElementById('identifyPinInput').value.trim();
+      if (!picked || entered !== picked.pin) {
+        document.getElementById('identifyPinError').classList.remove('hidden');
+        return;
+      }
+      selectedPlayerId = picked.id;
+      localStorage.setItem(STORAGE_PLAYER_KEY, selectedPlayerId);
+      updatePlayerBadge();
+      document.getElementById('identifyModal').classList.add('hidden');
+      showToast(`Bienvenue ${picked.name} !`, '👋');
+      render();
+    });
+    document.getElementById('identifyPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('confirmIdentifyPinBtn').click();
+    });
+
+    // Tableau des codes PIN joueurs (Admin)
+    document.getElementById('openPlayerPinsBtn').addEventListener('click', openPlayerPinsModal);
+    document.getElementById('closePlayerPinsModal').addEventListener('click', () => document.getElementById('playerPinsModal').classList.add('hidden'));
+    document.getElementById('closePlayerPinsModal2').addEventListener('click', () => document.getElementById('playerPinsModal').classList.add('hidden'));
+
+    // Admin PIN
+    document.getElementById('adminBtn').addEventListener('click', () => {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPinError').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelAdminModal').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+    document.getElementById('confirmAdminModal').addEventListener('click', () => {
+      if (document.getElementById('adminPinInput').value.trim() === state.adminPin) {
+        isAdmin = true;
+        document.getElementById('adminModal').classList.add('hidden');
+        showToast('Mode Admin activé');
+        render();
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    });
+
+    // Changement PIN Admin
+    document.getElementById('changePinBtn').addEventListener('click', () => {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('newPinError').classList.add('hidden');
+      document.getElementById('changePinModal').classList.remove('hidden');
+    });
+    document.getElementById('cancelChangePinModal').addEventListener('click', () => document.getElementById('changePinModal').classList.add('hidden'));
+    document.getElementById('confirmChangePinModal').addEventListener('click', async () => {
+      const p = document.getElementById('newPinInput').value.trim();
+      if (p.length < 3) {
+        document.getElementById('newPinError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('changePinModal').classList.add('hidden');
+      await saveState({ ...state, adminPin: p }, true, 'PIN mis à jour');
+    });
+
+    // Config Firebase
+    document.getElementById('openFirebaseConfigBtn').addEventListener('click', () => {
+      const cur = resolveFirebaseConfig();
+      document.getElementById('firebaseConfigInput').value = cur ? JSON.stringify(cur, null, 2) : '';
+      document.getElementById('firebaseConfigModal').classList.remove('hidden');
+    });
+    document.getElementById('closeFirebaseConfigModal').addEventListener('click', () => document.getElementById('firebaseConfigModal').classList.add('hidden'));
+    document.getElementById('clearFirebaseConfigBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_FIREBASE_KEY);
+      document.getElementById('firebaseConfigInput').value = '';
+      showToast('Config effacée', '🗑️');
+    });
+    document.getElementById('saveFirebaseConfigBtn').addEventListener('click', async () => {
+      try {
+        const cfg = parseFirebaseConfigText(document.getElementById('firebaseConfigInput').value);
+        localStorage.setItem(STORAGE_FIREBASE_KEY, JSON.stringify(cfg));
+        document.getElementById('firebaseConfigModal').classList.add('hidden');
+        showToast('Connexion Firebase...', '🔥');
+        await initFirebase();
+      } catch (e) {
+        showToast('Format Firebase invalide', '⚠️');
+      }
+    });
+    document.getElementById('logoutAdminBtn').addEventListener('click', () => { isAdmin = false; render(); });
+
+    // QR Code
+    document.getElementById('qrBtn').addEventListener('click', () => {
+      const url = window.location.href;
+      document.getElementById('qrUrlText').textContent = url;
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrModal').classList.remove('hidden');
+    });
+    document.getElementById('closeQrModal').addEventListener('click', () => document.getElementById('qrModal').classList.add('hidden'));
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(window.location.href).catch(() => {});
+      showToast('Lien copié !', '📋');
+    });
+
+    document.getElementById('refreshSyncBtn').addEventListener('click', () => {
+      if (db && stateDocRef) showToast('Synchro temps réel active', '🔄');
+      else { loadLocalState(); render(); showToast('Mode local : configurez Firebase dans Admin', '⚠️'); }
+    });
+
+    // Neige
+    let snowEnabled = true;
+    const snowLayer = document.getElementById('snowLayer');
+    for (let i = 0; i < 24; i++) {
+      const f = document.createElement('div');
+      f.className = 'snowflake';
+      f.textContent = i % 2 === 0 ? '❄' : '✦';
+      f.style.left = `${Math.random() * 100}%`;
+      f.style.fontSize = `${10 + Math.random() * 12}px`;
+      f.style.animationDuration = `${8 + Math.random() * 10}s`;
+      f.style.animationDelay = `${Math.random() * 8}s`;
+      snowLayer.appendChild(f);
+    }
+    document.getElementById('snowToggleBtn').addEventListener('click', () => {
+      snowEnabled = !snowEnabled;
+      snowLayer.style.display = snowEnabled ? 'block' : 'none';
+    });
+
+    loadLocalState();
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
