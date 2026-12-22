@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournoi de Noël 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDKs pour une compatibilité directe en fichier unique -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <!-- Générateur QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 700;
+    }
+    @keyframes revealPop {
+      0% { transform: scale(0.75) translateY(20px); opacity: 0; }
+      70% { transform: scale(1.03) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .reveal-pop {
+      animation: revealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #revealOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #revealOverlay.active {
+      display: flex;
+    }
+    #revealFireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 61;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- Toast de notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2 rounded-full bg-slate-900/95 border border-amber-400/40 px-4 py-2 text-sm shadow-2xl">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Sauvegardé</span>
+  </div>
+
+  <!-- En-tête -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-700/60">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-amber-400 flex items-center gap-2">
+          🎄 Tournoi de Noël 2026
+        </h1>
+        <div class="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
+          <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="syncStatus">Mode local</span>
+          <span class="text-slate-600">•</span>
+          <span id="identityBadge" class="text-amber-200 font-medium">Invité non choisi</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openIdentityBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold transition">
+          🪪 Qui suis-je ?
+        </button>
+        <button id="openQrBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold transition">
+          📱 QR Code
+        </button>
+        <button id="toggleAdminBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-xs font-semibold text-amber-300 transition">
+          🔐 Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre d'onglets -->
+    <nav class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="scoreboard" class="tab-btn tab-active whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-800/80 transition">
+        📊 Mon score &amp; Tableau
+      </button>
+      <button data-tab="duels" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 transition">
+        ⚔️ Duels 1vs1 (Jeux 1-4)
+      </button>
+      <button data-tab="chips" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 transition">
+        🥔 Blind Chips
+      </button>
+      <button data-tab="bonus" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 transition">
+        🎯 Bonus &amp; Missions
+      </button>
+      <button data-tab="reveal" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm bg-slate-800/80 hover:bg-slate-700 transition">
+        🏆 Révélation Finale
+      </button>
+    </nav>
+  </header>
+
+  <!-- Contenu principal -->
+  <main id="appContainer" class="max-w-4xl mx-auto px-4 py-5 space-y-5"></main>
+
+  <!-- Overlay de Révélation Finale -->
+  <div id="revealOverlay">
+    <canvas id="revealFireworksCanvas"></canvas>
+    <div id="revealCard" class="relative z-[62] w-[92%] max-w-md glass rounded-3xl p-7 text-center border-2 border-amber-400/60 shadow-2xl reveal-pop">
+      <div id="revealBadge" class="inline-block px-4 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-widest mb-4">
+        Révélation
+      </div>
+      <div id="revealRankText" class="text-5xl font-black text-amber-400 mb-2">#13</div>
+      <div id="revealNameText" class="text-3xl font-extrabold text-white mb-2">Joueur</div>
+      <div id="revealScoreText" class="text-xl font-bold text-emerald-400 mb-6">0 pts</div>
+      <p id="revealWaitMsg" class="text-xs text-slate-400">
+        En attente de l'administrateur pour passer à la place suivante...
+      </p>
+      <button id="closeRevealOverlayBtn" class="hidden mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm hover:brightness-110 transition shadow-lg">
+        Continuer → Place suivante
+      </button>
+    </div>
+  </div>
+
+  <!-- Modale Identité ("Qui suis-je ?") -->
+  <div id="identityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-amber-300">🪪 Qui suis-je ?</h2>
+        <button data-close="identityModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300">Sélectionne ton prénom pour voir ton score personnel et envoyer tes réponses au Blind Chips.</p>
+      <div id="identityList" class="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Modale QR Code -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4">
+    <div class="glass rounded-2xl max-w-sm w-full p-5 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-amber-300">📱 Rejoindre le tournoi</h2>
+        <button data-close="qrModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="qrcodeBox" class="bg-white p-3 rounded-xl inline-block mx-auto"></div>
+      <p id="qrUrlText" class="text-xs text-slate-300 break-all"></p>
+    </div>
+  </div>
+
+  <!-- Modale Admin & Config Firebase -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-amber-300">🔐 Espace Administrateur</h2>
+        <button data-close="adminModal" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div id="adminLoginSection" class="space-y-3">
+        <p class="text-xs text-slate-300">Entre le code PIN administrateur pour gérer les scores, les duels, la révélation finale et Firebase.</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Code PIN (ex: 2026)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-sm focus:outline-none focus:border-amber-400" />
+        <button id="adminLoginBtn" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition">
+          Déverrouiller le mode Admin
+        </button>
+      </div>
+
+      <div id="adminControlsSection" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-300">
+          <span>✅ Mode Administrateur actif</span>
+          <button id="adminLogoutBtn" class="underline font-semibold">Quitter</button>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-700 pt-3">
+          <h3 class="text-sm font-bold text-amber-200">⚙️ Config Firebase (temps réel)</h3>
+          <p class="text-[11px] text-slate-400">Colle l'objet JSON de ta configuration Firebase (avec Auth anonyme + Firestore activés).</p>
+          <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-xs font-mono focus:outline-none focus:border-amber-400"></textarea>
+          <button id="saveFirebaseConfigBtn" class="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+            Enregistrer &amp; Connecter Firebase
+          </button>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-700 pt-3">
+          <h3 class="text-sm font-bold text-rose-300">🧹 Zone de réinitialisation</h3>
+          <button id="resetScoresBtn" class="w-full py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white font-bold text-xs transition">
+            Réinitialiser tous les scores &amp; verrouiller la révélation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION INITIALE & ÉTAT GLOBAL
+    // =========================================================================
+    const ADMIN_PIN = '2026';
+    const STORAGE_KEY = 'tournoi_noel_2026_state_v2';
+    const FB_CONFIG_KEY = 'tournoi_noel_2026_firebase_cfg';
+    const IDENTITY_KEY = 'tournoi_noel_2026_player_id';
+
+    // Optionnel : tu peux coller ta config Firebase ici directement dans le code
+    const MANUAL_FIREBASE_CONFIG = null;
+
+    const DEFAULT_PLAYERS = [
+      'Alexandre', 'Camille', 'Chloé', 'Clara', 'Gabriel',
+      'Inès', 'Jules', 'Léa', 'Lucas', 'Manon',
+      'Mathis', 'Nathan', 'Zoé'
+    ].map((name, i) => ({
+      id: 'p' + (i + 1),
+      name,
+      score: 0,
+      eliminated: false,
+      bonus: 0,
+      missionDone: false,
+      chipsAnswers: ['', '', '', '', ''],
+      chipsSubmitted: false
+    }));
+
+    function createDefaultState() {
+      return {
+        players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+        duels: [], // { id, game, p1, p2, winner, points }
+        revealedCount: 0,
+        activeReveal: null, // { playerId, name, score, rank, nonce }
+        updatedAt: Date.now()
+      };
+    }
+
+    let state = loadLocalState() || createDefaultState();
+    let currentTab = 'scoreboard';
+    let isAdmin = false;
+    let currentPlayerId = localStorage.getItem(IDENTITY_KEY) || null;
+
+    // Brouillons locaux pour éviter que le Blind Chips ne s'efface pendant une synchro en direct
+    let chipsDrafts = {};
+
+    // Firebase
+    let db = null;
+    let unsubFirestore = null;
+    const DOC_REF_PATH = ['tournoi_noel_2026', 'main_state'];
+
+    // AudioContext unique réutilisé pour éviter toute saturation / latence mobile
+    let sharedAudioCtx = null;
+    let revealLoopTimer = null;
+    let fireworksRafId = null;
+    let fireworksIntervalId = null;
+    let fireworksParticles = [];
+    let lastShownRevealNonce = null;
+
+    // =========================================================================
+    // UTILITAIRES : TOAST, SAUVEGARDE, SYNCHRO
+    // =========================================================================
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erreur sauvegarde locale:', e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.players)) return parsed;
+      } catch (e) {
+        console.warn('Erreur lecture locale:', e);
+      }
+      return null;
+    }
+
+    async function persistState(toastMsg = null) {
+      state.updatedAt = Date.now();
+      saveLocalState();
+      if (db) {
+        try {
+          await db.collection(DOC_REF_PATH[0]).doc(DOC_REF_PATH[1]).set(state);
+        } catch (err) {
+          console.error('Erreur écriture Firestore:', err);
+          showToast('Erreur synchro Firebase', '⚠️');
+        }
+      }
+      if (toastMsg) showToast(toastMsg, '✅');
+      render();
+      syncRevealOverlayWithState();
+    }
+
+    function setSyncUI(statusText, dotClass) {
+      const s = document.getElementById('syncStatus');
+      const d = document.getElementById('syncDot');
+      if (s) s.textContent = statusText;
+      if (d) d.className = `inline-block w-2 h-2 rounded-full ${dotClass}`;
+    }
+
+    function getSavedFirebaseConfig() {
+      if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function initFirebase() {
+      const cfg = getSavedFirebaseConfig();
+      if (!cfg || !cfg.apiKey) {
+        setSyncUI('Mode local', 'bg-amber-400');
+        return;
+      }
+      try {
+        setSyncUI('Connexion...', 'bg-sky-400 animate-pulse');
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        await firebase.auth().signInAnonymously();
+        db = firebase.firestore();
+        if (unsubFirestore) unsubFirestore();
+
+        const docRef = db.collection(DOC_REF_PATH[0]).doc(DOC_REF_PATH[1]);
+        unsubFirestore = docRef.onSnapshot((snap) => {
+          if (snap.exists) {
+            const incoming = snap.data();
+            if (incoming && Array.isArray(incoming.players)) {
+              state = incoming;
+              saveLocalState();
+              render();
+              syncRevealOverlayWithState();
+            }
+          } else {
+            docRef.set(state).catch(() => {});
+          }
+          setSyncUI('En direct', 'bg-emerald-400');
+        }, (err) => {
+          console.error('Snapshot error:', err);
+          setSyncUI('Erreur synchro', 'bg-rose-400');
+        });
+      } catch (e) {
+        console.error('Firebase init error:', e);
+        setSyncUI('Mode local (config invalide)', 'bg-rose-400');
+      }
+    }
+
+    // =========================================================================
+    // AUDIO UNIQUE & FEUX D'ARTIFICE FLUIDES (RÉVÉLATION FINALE)
+    // =========================================================================
+    function getAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playNote(ctx, freq, startTime, duration, type = 'triangle', volume = 0.09) {
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playRevealSound(rank) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.05;
+      let melody;
+
+      if (rank === 1) {
+        // Fanfare royale prolongée
+        melody = [
+          [523.25, 0.22], [659.25, 0.22], [783.99, 0.22], [1046.5, 0.45],
+          [783.99, 0.22], [1046.5, 0.65], [1318.5, 0.8]
+        ];
+      } else if (rank <= 3) {
+        // Podium
+        melody = [
+          [440, 0.2], [554.37, 0.2], [659.25, 0.25], [880, 0.55], [659.25, 0.45]
+        ];
+      } else if (rank <= 7) {
+        // Milieu de tableau
+        melody = [
+          [392, 0.2], [493.88, 0.2], [587.33, 0.35], [783.99, 0.4]
+        ];
+      } else {
+        // Bas de tableau
+        melody = [
+          [329.63, 0.25], [293.66, 0.25], [261.63, 0.45], [329.63, 0.3]
+        ];
+      }
+
+      let t = now;
+      melody.forEach(([freq, dur]) => {
+        playNote(ctx, freq, t, dur, rank <= 3 ? 'triangle' : 'sine', rank === 1 ? 0.11 : 0.08);
+        t += dur + 0.04;
+      });
+    }
+
+    function startRevealMusicLoop(rank) {
+      stopRevealMusicLoop();
+      playRevealSound(rank);
+      revealLoopTimer = setInterval(() => {
+        playRevealSound(rank);
+      }, rank === 1 ? 4200 : 3500);
+    }
+
+    function stopRevealMusicLoop() {
+      if (revealLoopTimer) {
+        clearInterval(revealLoopTimer);
+        revealLoopTimer = null;
+      }
+    }
+
+    function spawnFireworkBurst(canvas, rank) {
+      const MAX_PARTICLES = 120;
+      const bursts = rank === 1 ? 2 : 1;
+      const colors = ['#f59e0b', '#fbbf24', '#38bdf8', '#f43f5e', '#34d399', '#a78bfa', '#ffffff'];
+
+      for (let b = 0; b < bursts; b++) {
+        if (fireworksParticles.length >= MAX_PARTICLES) break;
+        const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = rank === 1 ? 28 : rank <= 3 ? 22 : rank <= 7 ? 15 : 10;
+
+        for (let i = 0; i < count; i++) {
+          if (fireworksParticles.length >= MAX_PARTICLES) break;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = Math.random() * (rank <= 3 ? 4.2 : 3.0) + 1.2;
+          fireworksParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.018 + Math.random() * 0.016,
+            size: rank <= 3 ? 2.8 : 2.1,
+            color
+          });
+        }
+      }
+    }
+
+    function startFireworks(rank) {
+      stopFireworks();
+      const canvas = document.getElementById('revealFireworksCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      fireworksParticles = [];
+
+      const intervalMs = rank === 1 ? 700 : rank <= 3 ? 950 : rank <= 7 ? 1300 : 1700;
+      spawnFireworkBurst(canvas, rank);
+      fireworksIntervalId = setInterval(() => spawnFireworkBurst(canvas, rank), intervalMs);
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = fireworksParticles.length - 1; i >= 0; i--) {
+          const p = fireworksParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            fireworksParticles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fireworksRafId = requestAnimationFrame(tick);
+      }
+      fireworksRafId = requestAnimationFrame(tick);
+    }
+
+    function stopFireworks() {
+      if (fireworksIntervalId) {
+        clearInterval(fireworksIntervalId);
+        fireworksIntervalId = null;
+      }
+      if (fireworksRafId) {
+        cancelAnimationFrame(fireworksRafId);
+        fireworksRafId = null;
+      }
+      fireworksParticles = [];
+      const canvas = document.getElementById('revealFireworksCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function syncRevealOverlayWithState() {
+      const overlay = document.getElementById('revealOverlay');
+      const closeBtn = document.getElementById('closeRevealOverlayBtn');
+      const waitMsg = document.getElementById('revealWaitMsg');
+      if (!overlay) return;
+
+      const r = state.activeReveal;
+      if (!r) {
+        overlay.classList.remove('active');
+        stopRevealMusicLoop();
+        stopFireworks();
+        lastShownRevealNonce = null;
+        return;
+      }
+
+      document.getElementById('revealRankText').textContent = `#${r.rank}`;
+      document.getElementById('revealNameText').textContent = r.name;
+      document.getElementById('revealScoreText').textContent = `${r.score} pts`;
+      document.getElementById('revealBadge').textContent =
+        r.rank === 1 ? '👑 GRAND CHAMPION 👑' :
+        r.rank <= 3 ? '🥇 PODIUM' : 'RÉVÉLATION FINALE';
+
+      if (isAdmin) {
+        closeBtn.classList.remove('hidden');
+        waitMsg.classList.add('hidden');
+      } else {
+        closeBtn.classList.add('hidden');
+        waitMsg.classList.remove('hidden');
+      }
+
+      overlay.classList.add('active');
+      if (lastShownRevealNonce !== r.nonce) {
+        lastShownRevealNonce = r.nonce;
+        startRevealMusicLoop(r.rank);
+        startFireworks(r.rank);
+      }
+    }
+
+    // =========================================================================
+    // RENDU DES ONGLETS
+    // =========================================================================
+    function renderIdentityBadge() {
+      const badge = document.getElementById('identityBadge');
+      const me = state.players.find((p) => p.id === currentPlayerId);
+      if (badge) {
+        badge.textContent = me ? `Connecté : ${me.name}` : 'Invité non choisi';
+      }
+    }
+
+    function renderScoreboard() {
+      const isRevealDone = state.revealedCount >= state.players.length;
+      const list = isRevealDone
+        ? [...state.players].sort((a, b) => b.score - a.score)
+        : state.players;
+
+      // Aucune numérotation avant la fin de la révélation finale pour ne pas fausser l'idée de classement
+      const rows = list.map((p) => {
+        const isMe = currentPlayerId && p.id === currentPlayerId;
+        const showScore = isAdmin || isMe || isRevealDone;
+        const scoreDisplay = showScore
+          ? `<span class="font-bold text-emerald-400">${p.score} pts</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-xs">Secret</span>`;
+
+        return `
+          <tr class="border-b border-slate-800/80 ${isMe ? 'bg-amber-500/10' : ''}">
+            <td class="py-3 px-4 font-semibold text-sm">
+              ${p.name}
+              ${isMe ? '<span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">MOI</span>' : ''}
+            </td>
+            <td class="py-3 px-4 text-right text-sm">${scoreDisplay}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const me = state.players.find((p) => p.id === currentPlayerId);
+      return `
+        <section class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-amber-300">📊 Mon score &amp; Tableau</h2>
+              <p class="text-xs text-slate-400">
+                ${isRevealDone
+                  ? 'Révélation finale terminée : voici le classement complet !'
+                  : 'Les scores des autres participants restent secrets jusqu’à la fin de la Révélation Finale.'}
+              </p>
+            </div>
+            ${me ? `<div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-amber-200">Mon score</div>
+              <div class="text-xl font-black text-amber-400">${me.score} pts</div>
+            </div>` : ''}
+          </div>
+
+          <div class="overflow-hidden rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-900/90 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="py-2.5 px-4">Participant</th>
+                  <th class="py-2.5 px-4 text-right">Score</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDuels() {
+      const options = state.players.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      const historyRows = state.duels.slice().reverse().map((d) => {
+        const p1 = state.players.find((p) => p.id === d.p1)?.name || '?';
+        const p2 = state.players.find((p) => p.id === d.p2)?.name || '?';
+        const win = state.players.find((p) => p.id === d.winner)?.name || '?';
+        return `
+          <div class="flex items-center justify-between bg-slate-900/70 rounded-xl px-3 py-2 text-xs border border-slate-800">
+            <span><strong class="text-amber-300">${d.game}</strong> : ${p1} vs ${p2}</span>
+            <span class="text-emerald-400 font-bold">🏆 ${win} (+${d.points} pts)</span>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400">Aucun duel enregistré pour le moment.</p>';
+
+      return `
+        <section class="glass rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-extrabold text-amber-300">⚔️ Duels 1vs1 (Jeux 1-4)</h2>
+          ${isAdmin ? `
+            <div class="grid sm:grid-cols-2 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+              <div>
+                <label class="text-xs text-slate-400">Jeu</label>
+                <select id="duelGameSelect" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+                  <option value="Jeu 1">Jeu 1</option>
+                  <option value="Jeu 2">Jeu 2</option>
+                  <option value="Jeu 3">Jeu 3</option>
+                  <option value="Jeu 4">Jeu 4</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Points au vainqueur</label>
+                <input id="duelPointsInput" type="number" value="10" min="1" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Joueur 1</label>
+                <select id="duelP1Select" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">${options}</select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">Joueur 2</label>
+                <select id="duelP2Select" class="mt-1 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">${options}</select>
+              </div>
+              <div class="sm:col-span-2 flex gap-2 pt-1">
+                <button id="winP1Btn" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">Victoire Joueur 1</button>
+                <button id="winP2Btn" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">Victoire Joueur 2</button>
+              </div>
+            </div>
+          ` : `<p class="text-xs text-slate-400">Connecte-toi en mode Admin pour enregistrer les résultats des duels.</p>`}
+
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-200">Historique des duels</h3>
+            ${historyRows}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderChips() {
+      const me = state.players.find((p) => p.id === currentPlayerId);
+      if (!me) {
+        return `
+          <section class="glass rounded-2xl p-5 text-center space-y-3">
+            <h2 class="text-lg font-extrabold text-amber-300">🥔 Blind Chips</h2>
+            <p class="text-sm text-slate-300">Clique d’abord sur <strong>« 🪪 Qui suis-je ? »</strong> en haut pour choisir ton prénom et saisir tes 5 goûts.</p>
+          </section>
+        `;
+      }
+
+      const draft = chipsDrafts[me.id] || me.chipsAnswers || ['', '', '', '', ''];
+      const inputs = [0, 1, 2, 3, 4].map((i) => `
+        <div>
+          <label class="text-xs text-slate-400">Saveur #${i + 1}</label>
+          <input
+            type="text"
+            data-chip-idx="${i}"
+            value="${(draft[i] || '').replace(/"/g, '&quot;')}"
+            placeholder="Ex : Barbecue, Vinaigre..."
+            class="chips-input mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-400"
+          />
+        </div>
+      `).join('');
+
+      const adminList = isAdmin ? `
+        <div class="border-t border-slate-700 pt-4 space-y-2">
+          <h3 class="text-sm font-bold text-amber-200">Vue Admin — Réponses Blind Chips</h3>
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${state.players.map((p) => `
+              <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800 text-xs">
+                <div class="font-bold text-amber-300 flex justify-between">
+                  <span>${p.name}</span>
+                  <span class="${p.chipsSubmitted ? 'text-emerald-400' : 'text-slate-500'}">${p.chipsSubmitted ? 'Envoyé' : 'En attente'}</span>
+                </div>
+                <div class="text-slate-300 mt-1">${(p.chipsAnswers || []).filter(Boolean).join(', ') || '—'}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <section class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-amber-300">🥔 Blind Chips</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full ${me.chipsSubmitted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+              ${me.chipsSubmitted ? '✅ Réponses envoyées' : 'Brouillon sauvegardé'}
+            </span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">${inputs}</div>
+          <button id="submitChipsBtn" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+            Envoyer mes 5 goûts
+          </button>
+          ${adminList}
+        </section>
+      `;
+    }
+
+    function renderBonus() {
+      if (!isAdmin) {
+        return `
+          <section class="glass rounded-2xl p-5 space-y-2 text-center">
+            <h2 class="text-lg font-extrabold text-amber-300">🎯 Bonus &amp; Missions Secrètes</h2>
+            <p class="text-sm text-slate-300">Les points bonus et missions secrètes sont gérés en direct par l’administrateur et restent cachés jusqu’à la Révélation Finale.</p>
+          </section>
+        `;
+      }
+
+      const rows = state.players.map((p) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 rounded-xl px-3 py-2.5 border border-slate-800">
+          <div>
+            <div class="font-bold text-sm">${p.name}</div>
+            <div class="text-xs text-emerald-400">${p.score} pts</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-bonus-id="${p.id}" data-delta="-5" class="bonus-btn px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-xs font-bold">-5</button>
+            <button data-bonus-id="${p.id}" data-delta="5" class="bonus-btn px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-xs font-bold">+5</button>
+            <button data-bonus-id="${p.id}" data-delta="10" class="bonus-btn px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">+10</button>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <section class="glass rounded-2xl p-5 space-y-3">
+          <h2 class="text-lg font-extrabold text-amber-300">🎯 Bonus &amp; Missions (Admin)</h2>
+          <div class="space-y-2">${rows}</div>
+        </section>
+      `;
+    }
+
+    function renderRevealTab() {
+      const total = state.players.length;
+      const done = state.revealedCount >= total;
+      const sortedAsc = [...state.players].sort((a, b) => a.score - b.score);
+      const revealedPlayers = sortedAsc.slice(0, state.revealedCount).reverse();
+
+      const cards = revealedPlayers.map((p) => {
+        const rank = total - sortedAsc.indexOf(p);
+        return `
+          <div class="flex items-center justify-between bg-slate-900/80 rounded-xl px-4 py-3 border ${rank <= 3 ? 'border-amber-400/60' : 'border-slate-800'}">
+            <div class="flex items-center gap-3">
+              <span class="text-lg font-black ${rank <= 3 ? 'text-amber-400' : 'text-slate-400'}">#${rank}</span>
+              <span class="font-bold text-sm">${p.name}</span>
+            </div>
+            <span class="font-bold text-emerald-400 text-sm">${p.score} pts</span>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-4">La révélation n’a pas encore commencé.</p>';
+
+      return `
+        <section class="glass rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-amber-300">🏆 Révélation Finale</h2>
+              <p class="text-xs text-slate-400">Progression : ${state.revealedCount} / ${total} places révélées</p>
+            </div>
+            ${isAdmin ? `
+              <button id="revealNextBtn" ${done ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl ${done ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 hover:brightness-110'} font-extrabold text-sm transition">
+                ${done ? '🎉 Tout est révélé !' : '✨ Révéler la place suivante'}
+              </button>
+            ` : ''}
+          </div>
+          <div class="space-y-2">${cards}</div>
+        </section>
+      `;
+    }
+
+    function render() {
+      renderIdentityBadge();
+      const container = document.getElementById('appContainer');
+      if (!container) return;
+
+      if (currentTab === 'scoreboard') container.innerHTML = renderScoreboard();
+      else if (currentTab === 'duels') container.innerHTML = renderDuels();
+      else if (currentTab === 'chips') container.innerHTML = renderChips();
+      else if (currentTab === 'bonus') container.innerHTML = renderBonus();
+      else if (currentTab === 'reveal') container.innerHTML = renderRevealTab();
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      // Blind Chips : brouillon local mis à jour à chaque frappe
+      document.querySelectorAll('.chips-input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          if (!currentPlayerId) return;
+          if (!chipsDrafts[currentPlayerId]) {
+            const me = state.players.find((p) => p.id === currentPlayerId);
+            chipsDrafts[currentPlayerId] = me ? [...(me.chipsAnswers || ['', '', '', '', ''])] : ['', '', '', '', ''];
+          }
+          chipsDrafts[currentPlayerId][Number(inp.dataset.chipIdx)] = inp.value;
+        });
+      });
+
+      const submitChipsBtn = document.getElementById('submitChipsBtn');
+      if (submitChipsBtn) {
+        submitChipsBtn.addEventListener('click', () => {
+          const me = state.players.find((p) => p.id === currentPlayerId);
+          if (!me) return;
+          const draft = chipsDrafts[me.id] || me.chipsAnswers || ['', '', '', '', ''];
+          me.chipsAnswers = draft.map((s) => s.trim());
+          me.chipsSubmitted = true;
+          delete chipsDrafts[me.id];
+          persistState('Tes 5 goûts Blind Chips sont envoyés !');
+        });
+      }
+
+      // Duels
+      const recordDuel = (winnerSide) => {
+        const game = document.getElementById('duelGameSelect').value;
+        const points = Math.max(1, parseInt(document.getElementById('duelPointsInput').value || '10', 10));
+        const p1 = document.getElementById('duelP1Select').value;
+        const p2 = document.getElementById('duelP2Select').value;
+        if (p1 === p2) {
+          showToast('Choisis deux joueurs différents', '⚠️');
+          return;
+        }
+        const winnerId = winnerSide === 1 ? p1 : p2;
+        const winner = state.players.find((p) => p.id === winnerId);
+        if (winner) winner.score += points;
+        state.duels.push({ id: Date.now(), game, p1, p2, winner: winnerId, points });
+        persistState(`Duel enregistré (+${points} pts)`);
+      };
+      document.getElementById('winP1Btn')?.addEventListener('click', () => recordDuel(1));
+      document.getElementById('winP2Btn')?.addEventListener('click', () => recordDuel(2));
+
+      // Bonus
+      document.querySelectorAll('.bonus-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.bonusId;
+          const delta = parseInt(btn.dataset.delta, 10);
+          const p = state.players.find((pl) => pl.id === id);
+          if (!p) return;
+          p.score += delta;
+          persistState(`${p.name} : ${delta > 0 ? '+' : ''}${delta} pts`);
+        });
+      });
+
+      // Révélation Finale
+      document.getElementById('revealNextBtn')?.addEventListener('click', () => {
+        const sortedAsc = [...state.players].sort((a, b) => a.score - b.score);
+        if (state.revealedCount >= sortedAsc.length) return;
+        const player = sortedAsc[state.revealedCount];
+        const rank = sortedAsc.length - state.revealedCount;
+        state.revealedCount += 1;
+        state.activeReveal = {
+          playerId: player.id,
+          name: player.name,
+          score: player.score,
+          rank,
+          nonce: Date.now()
+        };
+        persistState();
+      });
+    }
+
+    // =========================================================================
+    // ÉCOUTEURS STATIQUES (ONGLETS, MODALES, ADMIN, RÉVÉLATION)
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('tab-active'));
+        btn.classList.add('tab-active');
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = document.getElementById(btn.dataset.close);
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      });
+    });
+
+    // Modale Identité
+    document.getElementById('openIdentityBtn').addEventListener('click', () => {
+      const list = document.getElementById('identityList');
+      list.innerHTML = state.players.map((p) => `
+        <button data-select-id="${p.id}" class="py-2.5 px-3 rounded-xl text-sm font-semibold border transition ${currentPlayerId === p.id ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 hover:bg-slate-800 border-slate-700'}">
+          ${p.name}
+        </button>
+      `).join('');
+      list.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => {
+          currentPlayerId = b.dataset.selectId;
+          localStorage.setItem(IDENTITY_KEY, currentPlayerId);
+          document.getElementById('identityModal').classList.add('hidden');
+          document.getElementById('identityModal').classList.remove('flex');
+          render();
+          showToast('Identité sélectionnée !');
+        });
+      });
+      const m = document.getElementById('identityModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+
+    // Modale QR Code
+    document.getElementById('openQrBtn').addEventListener('click', () => {
+      const url = window.location.href;
+      document.getElementById('qrUrlText').textContent = url;
+      const box = document.getElementById('qrcodeBox');
+      box.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(box, { text: url, width: 180, height: 180 });
+      }
+      const m = document.getElementById('qrModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+
+    // Modale Admin
+    document.getElementById('toggleAdminBtn').addEventListener('click', () => {
+      const savedCfg = getSavedFirebaseConfig();
+      if (savedCfg) {
+        document.getElementById('firebaseConfigInput').value = JSON.stringify(savedCfg, null, 2);
+      }
+      const m = document.getElementById('adminModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin !== ADMIN_PIN) {
+        showToast('Code PIN incorrect', '⚠️');
+        return;
+      }
+      isAdmin = true;
+      document.getElementById('adminLoginSection').classList.add('hidden');
+      document.getElementById('adminControlsSection').classList.remove('hidden');
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+      showToast('Mode Admin activé', '🔐');
+      render();
+      syncRevealOverlayWithState();
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      isAdmin = false;
+      document.getElementById('adminLoginSection').classList.remove('hidden');
+      document.getElementById('adminControlsSection').classList.add('hidden');
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+      showToast('Mode Admin désactivé');
+      render();
+      syncRevealOverlayWithState();
+    });
+
+    document.getElementById('saveFirebaseConfigBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('firebaseConfigInput').value.trim());
+        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Config Firebase enregistrée !');
+        initFirebase();
+      } catch (e) {
+        showToast('JSON invalide', '⚠️');
+      }
+    });
+
+    document.getElementById('resetScoresBtn').addEventListener('click', () => {
+      state = createDefaultState();
+      chipsDrafts = {};
+      persistState('Scores réinitialisés et révélation verrouillée');
+    });
+
+    // Bouton "Continuer" réservé à l'Administrateur dans l'overlay de révélation
+    document.getElementById('closeRevealOverlayBtn').addEventListener('click', () => {
+      if (!isAdmin) return;
+      state.activeReveal = null;
+      persistState();
+    });
+
+    // Démarrage
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
